@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CESKA ERP</title>
+<!--
+  ====================================================================
+   CESKA HEALTHCARE ERP  -  one file, no build step.
+   1. Run the SQL files 01..07 in Supabase (see README.md).
+   2. Paste your project URL and anon key into the CONFIG block below.
+   3. Upload this single file to Netlify / Cloudflare Pages / GitHub Pages.
+  ====================================================================
+-->
+<style>
+:root{--p:#0B4F6C;--p2:#12718F;--p3:#E3F1F5;--g:#2BB3A3;--g2:#E3F6F3;--bg:#F4F7F9;--ink:#17232B;--mut:#5C6B75;--line:#D9E3E8;--ok:#1B8A5A;--bad:#C0392B;--warn:#C27C0E;--card:#fff;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--p2)}
+#app{height:100%}
+/* ---------- shell */
+.shell{display:flex;height:100%}
+.side{width:236px;background:var(--p);color:#fff;display:flex;flex-direction:column;flex:none;overflow:hidden}
+.brand{padding:16px 16px 12px;border-bottom:3px solid var(--g)}
+.brand b{display:block;font-size:16px;letter-spacing:.2px}
+.brand span{font-size:11px;opacity:.75}
+.nav{flex:1;overflow:auto;padding:8px 8px 20px}
+.nav h6{margin:14px 10px 4px;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--g);font-weight:700}
+.nav a{display:block;padding:7px 10px;border-radius:7px;color:#DCEDF2;text-decoration:none;cursor:pointer;font-size:13.5px}
+.nav a:hover{background:rgba(255,255,255,.08)}
+.nav a.on{background:var(--g);color:#062F40;font-weight:700}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 18px;flex:none}
+.top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{font-size:12px;color:var(--mut);text-align:right;line-height:1.25}
+.who b{color:var(--ink);display:block}
+.burger{display:none;background:none;border:0;font-size:22px;cursor:pointer}
+.page{flex:1;overflow:auto;padding:18px}
+/* ---------- bits */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--p2)}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.pri:hover{background:var(--p2)}
+.btn.gold{background:var(--g);border-color:var(--g);color:#062F40}
+.btn.bad{color:var(--bad);border-color:#EBC3BE}
+.btn.sm{padding:3px 9px;font-size:12px;font-weight:600}
+.btn[disabled]{opacity:.5;cursor:wait}
+input,select,textarea{border:1px solid #C5D5DC;border-radius:7px;padding:7px 9px;background:#fff;width:100%;min-width:0}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g);border-color:var(--p2)}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+label.f>span.h{font-weight:400;display:block;margin-top:2px}
+label.f>*:not(span){margin-top:3px;font-weight:400;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.grid .wide{grid-column:1/-1}
+table{border-collapse:collapse;width:100%}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+th{background:var(--p3);color:var(--p);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;position:sticky;top:0;white-space:nowrap}
+td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#F7FBFC}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;background:var(--g2);border-top:2px solid var(--g)}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:#eee;color:#555}
+.tag.ok,.tag.posted,.tag.Active,.tag.Receipted{background:#DDF3E8;color:var(--ok)}
+.tag.bad,.tag.void,.tag.Unmatched{background:#F9DDD9;color:var(--bad)}
+.tag.warn,.tag.draft,.tag.Pending{background:var(--g2);color:var(--warn)}
+.muted{color:var(--mut)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.empty{padding:34px;text-align:center;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-left:5px solid var(--g);border-radius:var(--r);padding:12px 14px}
+.kpi small{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.kpi b{font-size:21px;display:block;margin-top:2px}
+.kpi.p{border-left-color:var(--p)}.kpi.bad{border-left-color:var(--bad)}.kpi.ok{border-left-color:var(--ok)}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#eee}
+.bar i{display:block;height:100%}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+.alerts a{display:flex;justify-content:space-between;padding:8px 10px;border-radius:8px;background:var(--g2);margin-bottom:6px;text-decoration:none;color:var(--ink);cursor:pointer}
+.alerts a.ok{background:#E8F6EF}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs a{padding:8px 14px;cursor:pointer;border-radius:8px 8px 0 0;font-weight:600;color:var(--mut)}
+.tabs a.on{background:var(--p);color:#fff}
+/* ---------- modal & toast */
+.ov{position:fixed;inset:0;background:rgba(6,47,64,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:50}
+.modal{background:#fff;border-radius:14px;width:min(560px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal.wide{width:min(1000px,100%)}
+.modal>header{padding:13px 18px;border-bottom:3px solid var(--g);display:flex;align-items:center;gap:10px;background:var(--p);color:#fff;border-radius:14px 14px 0 0}
+.modal>header b{flex:1}
+.modal>header button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+.modal>.body{padding:16px 18px}
+.modal>footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:99;max-width:min(420px,92vw)}
+.toast{background:#062F40;color:#fff;padding:10px 14px;border-radius:9px;border-left:5px solid var(--g);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.err{border-left-color:#ff6b5e}.toast.ok{border-left-color:#4ade80}
+/* ---------- login */
+.login{min-height:100%;display:grid;place-items:center;background:linear-gradient(140deg,var(--p) 0 55%,var(--g) 55% 56%,var(--p2) 56%);padding:16px}
+.login .box{background:#fff;border-radius:16px;padding:28px;width:min(400px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.login h2{margin:0 0 4px;color:var(--p)}
+.spin{padding:40px;text-align:center;color:var(--mut)}
+.lines td{padding:4px}
+.lines input,.lines select{padding:5px 6px}
+.rcpt{border:2px dashed var(--p);padding:18px;border-radius:10px}
+.rcpt h2{margin:0;color:var(--p)}
+/* ---------- print */
+@media print{
+  body *{visibility:hidden}
+  .printable,.printable *{visibility:visible}
+  .printable{position:absolute;left:0;top:0;width:100%;background:#fff;border:0}
+  .noprint{display:none!important}
+}
+/* ---------- phone */
+@media(max-width:820px){
+  .side{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:.2s}
+  .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  .burger{display:block}
+  .two{grid-template-columns:1fr}
+  td:first-child{white-space:nowrap}
+  .page{padding:12px}
+}
+/* ---------- ERP extras */
+.tag.Approved,.tag.Released,.tag.Completed,.tag.Paid,.tag.Signed,.tag.Received{background:#DDF3E8;color:var(--ok)}
+.tag.Rejected,.tag.Cancelled,.tag.No-Show,.tag.Unpaid,.tag.Out{background:#F9DDD9;color:var(--bad)}
+.tag.Requested,.tag.Draft,.tag.Submitted,.tag.Open,.tag.Ordered,.tag.Part{background:#FFF1D6;color:var(--warn)}
+.bars{display:flex;gap:10px;align-items:flex-end;height:160px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bars i{display:block;background:var(--p2);border-radius:5px 5px 0 0;margin:3px auto;max-width:48px}
+.pre{white-space:pre-wrap;margin:4px 0 10px}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin">Loading…</div></div>
+<script type="module">
+/* ---- load the two libraries (with a backup CDN) and show a clear message if that fails */
+const showFatal = msg => {
+  const el = document.getElementById('app');
+  if (el) el.innerHTML = '<div style="max-width:560px;margin:10vh auto;padding:22px;font:15px system-ui;background:#fff;border:2px solid #0B4F6C;border-radius:12px">' +
+    '<h2 style="margin:0 0 8px;color:#0B4F6C">The app could not start</h2><p>' + String(msg).replace(/</g, '&lt;') + '</p></div>';
+};
+window.addEventListener('error', e => { if (document.querySelector('#app .spin')) showFatal(e.message); });
+window.addEventListener('unhandledrejection', e => { if (document.querySelector('#app .spin')) showFatal((e.reason && e.reason.message) || e.reason); });
+const loadMod = async urls => { let last; for (const u of urls) { try { return await import(u); } catch (e) { last = e; } } throw last; };
+let html, render, useState, useEffect, useMemo, useRef, createClient;
+try {
+  ({ html, render, useState, useEffect, useMemo, useRef } = await loadMod([
+    'https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.module.js',
+    'https://unpkg.com/htm@3.1.1/preact/standalone.module.js',
+    'https://esm.sh/htm@3.1.1/preact/standalone']));
+  ({ createClient } = await loadMod([
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm',
+    'https://esm.sh/@supabase/supabase-js@2.45.4']));
+} catch (e) {
+  showFatal('Could not download the page libraries (Preact / Supabase) from the internet. Check your connection, ad-blocker or firewall, then refresh. (' + e.message + ')');
+  throw e;
+}
+
+/* =====================================================================
+   1.  CONFIG  -  the only thing you must edit.
+   Use the "anon / public" key. NEVER put the service_role key in this file.
+   ===================================================================== */
+const CONFIG = {
+  SUPABASE_URL: 'https://qkhfcctgaqpawbyjfmkt.supabase.co',        // e.g. https://abcdxyz.supabase.co
+  SUPABASE_ANON_KEY: 'sb_publishable_E8J4gg6ksvXjb1XOsT5vdw_qvwquMws'
+};
+
+CONFIG.SUPABASE_URL = CONFIG.SUPABASE_URL.trim().replace(/\/+$/, '');
+CONFIG.SUPABASE_ANON_KEY = CONFIG.SUPABASE_ANON_KEY.trim();
+const CONFIGURED = /^https?:\/\/.+/.test(CONFIG.SUPABASE_URL) && !CONFIG.SUPABASE_ANON_KEY.startsWith('PASTE');
+// when not configured yet, use a dummy address so the page still opens and explains what to do
+const sb = createClient(CONFIGURED ? CONFIG.SUPABASE_URL : 'https://not-configured.invalid', CONFIGURED ? CONFIG.SUPABASE_ANON_KEY : 'not-configured');
+
+/* =====================================================================
+   2.  Small helpers
+   ===================================================================== */
+let ME = { roles: [] };                        // current profile (set after sign-in)
+let SET = {};                                  // organisation settings
+const myRoles = () => ME.roles || [];
+const can = (...r) => myRoles().includes('admin') || r.some(x => myRoles().includes(x));   // admin passes
+const has = (...r) => r.some(x => myRoles().includes(x));                                 // clinical: admin does NOT pass
+const TZ = 'Africa/Nairobi';
+const nairobiToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+const money = n => (n === null || n === undefined || n === '') ? '' :
+  Number(n).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num0 = n => (n === null || n === undefined) ? '' : Number(n).toLocaleString('en-KE', { maximumFractionDigits: 2 });
+const fdate = d => d ? String(d).slice(0, 10) : '';
+const fdt = d => d ? new Date(d).toLocaleString('en-KE', { timeZone: TZ, dateStyle: 'medium', timeStyle: 'short' }) : '';
+const ftime = d => d ? new Date(d).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : '';
+const dayOf = d => d ? new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(d)) : '';
+const fname = r => r ? [r.first_name, r.middle_name, r.last_name].filter(Boolean).join(' ') : '';
+const cur = () => SET.Currency || 'KES';
+const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---- toasts
+let pushToast = () => {};
+const toast = (msg, kind = 'ok') => pushToast(String(msg), kind);
+
+// ---- data access: every error is shown to the user once and re-thrown
+const fail = e => { if (!e.__shown) { e.__shown = true; toast(e.message || String(e), 'err'); } throw e; };
+async function q(builder) {
+  const { data, error } = await builder;
+  if (error) { error.message = friendly(error); fail(error); }
+  return data;
+}
+async function rpc(fn, args = {}, okMsg) {
+  const { data, error } = await sb.rpc(fn, args);
+  if (error) { error.message = friendly(error); fail(error); }
+  cache.clear();
+  if (okMsg) toast(okMsg, 'ok');
+  return data;
+}
+function friendly(e) {
+  const m = e.message || '';
+  if (/permission denied|row-level security/i.test(m)) return 'You do not have permission to do that.';
+  if (/duplicate key/i.test(m)) return 'That record already exists (duplicate value).';
+  if (/violates foreign key/i.test(m)) return 'This record is used elsewhere and cannot be removed or changed that way.';
+  if (/null value in column "?([a-z_]+)/i.test(m)) return 'Please fill in: ' + m.match(/column "?([a-z_]+)/i)[1].replace(/_/g, ' ');
+  return m;
+}
+// run an async handler; errors are already toasted
+const safe = f => async (...a) => { try { return await f(...a); } catch (e) { if (!e.__shown) toast(e.message || String(e), 'err'); } };
+
+// ---- lookups (foreign-key drop-downs), cached until something is written
+const cache = new Map();
+const LK = {
+  patients: { table: 'patients', select: 'id,patient_no,first_name,last_name,phone', order: 'patient_no', label: r => `${r.patient_no} — ${fname(r)}` },
+  services: { table: 'services', select: 'id,code,name,category', order: 'name', filter: b => b.eq('is_active', true), label: r => r.name },
+  diag_services: { table: 'services', select: 'id,name', order: 'name', filter: b => b.eq('is_active', true).eq('category', 'Diagnostic'), label: r => r.name },
+  providers: { table: 'v_staff_directory', select: 'id,full_name,roles', order: 'full_name', label: r => r.full_name || '(no name)' },
+  rooms: { table: 'rooms', select: 'id,name', order: 'name', label: r => r.name },
+  departments: { table: 'departments', select: 'id,name', order: 'name', label: r => r.name },
+  payers: { table: 'payers', select: 'id,name', order: 'name', label: r => r.name },
+  stores: { table: 'stores', select: 'id,name', order: 'name', label: r => r.name },
+  item_categories: { table: 'item_categories', select: 'id,name', order: 'name', label: r => r.name },
+  asset_categories: { table: 'asset_categories', select: 'id,name', order: 'name', label: r => r.name },
+  account_types: { table: 'account_types', select: 'id,name', order: 'name', label: r => r.name },
+  equipment: { table: 'equipment', select: 'id,code,name,status', order: 'name', filter: b => b.neq('status', 'Retired'), label: r => r.name },
+  packages: { table: 'therapy_packages', select: 'id,name,sessions,price', order: 'name', filter: b => b.eq('is_active', true), label: r => `${r.name} (${r.sessions} sessions, ${money(r.price)})` },
+  payment_methods: { table: 'payment_methods', select: 'id,name', order: 'name', filter: b => b.eq('is_active', true), label: r => r.name },
+  accounts: { table: 'accounts', select: 'id,code,name', order: 'code', filter: b => b.eq('is_header', false), label: r => `${r.code} — ${r.name}` },
+  all_accounts: { table: 'accounts', select: 'id,code,name', order: 'code', label: r => `${r.code} — ${r.name}` },
+  bank_accounts: { table: 'accounts', select: 'id,code,name', order: 'code', filter: b => b.eq('is_bank_cash', true).eq('is_header', false), label: r => `${r.code} — ${r.name}` },
+  expense_accounts: { table: 'accounts', select: 'id,code,name', order: 'code', filter: b => b.eq('is_header', false).gte('code', '5000'), label: r => `${r.code} — ${r.name}` },
+  suppliers: { table: 'suppliers', select: 'id,code,name', order: 'name', filter: b => b.eq('is_active', true), label: r => r.name },
+  items: { table: 'items', select: 'id,code,name', order: 'name', filter: b => b.eq('is_active', true), label: r => `${r.code} — ${r.name}` },
+  tax_codes: { table: 'tax_codes', select: 'id,name', order: 'name', label: r => r.name },
+  staff: { table: 'staff', select: 'id,staff_no,first_name,last_name', order: 'staff_no', label: r => `${r.staff_no} — ${fname(r)}` },
+  periods: { table: 'fiscal_periods', select: 'id,name,is_closed,start_date', order: 'start_date', desc: true, label: r => r.name + (r.is_closed ? ' (closed)' : '') },
+  open_periods: { table: 'fiscal_periods', select: 'id,name,start_date', order: 'start_date', desc: true, filter: b => b.eq('is_closed', false), label: r => r.name },
+};
+function getLookup(key) {
+  if (!cache.has(key)) {
+    const L = LK[key];
+    const p = (async () => {
+      let b = sb.from(L.table).select(L.select);
+      if (L.filter) b = L.filter(b);
+      b = b.order(L.order, { ascending: !L.desc }).limit(5000);
+      const { data, error } = await b;
+      if (error) { cache.delete(key); return []; }
+      const idk = L.idk || 'id';
+      return data.map(r => ({ id: r[idk], label: L.label(r), row: r }));
+    })();
+    cache.set(key, p);
+  }
+  return cache.get(key);
+}
+
+// ---- hooks
+function useLoad(fn, deps = []) {
+  const [s, set] = useState({ data: null, loading: true, err: null });
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let off = false;
+    set(x => ({ ...x, loading: true }));
+    Promise.resolve().then(fn)
+      .then(d => !off && set({ data: d, loading: false, err: null }))
+      .catch(e => !off && set({ data: null, loading: false, err: e }));
+    return () => { off = true; };
+  }, [...deps, n]);
+  return { ...s, reload: () => setN(x => x + 1) };
+}
+function useLookups(keys) {
+  const k = keys.join('|');
+  const r = useLoad(async () => {
+    const out = {};
+    await Promise.all(keys.map(async key => { out[key] = await getLookup(key); }));
+    return out;
+  }, [k]);
+  return { L: r.data || {}, ready: !r.loading };
+}
+
+// ---- CSV helpers
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', inq = false;
+  text = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inq) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inq = false; } else cell += c;
+    } else if (c === '"') inq = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+function toCSV(rows, cols) {
+  const esc = v => { v = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return [cols.map(c => esc(c.label)).join(','), ...rows.map(r => cols.map(c => esc(c.csv ? c.csv(r) : r[c.k])).join(','))].join('\n');
+}
+function download(name, text, type = 'text/csv') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* =====================================================================
+   3.  UI building blocks
+   ===================================================================== */
+let uid = 0;
+function Modal({ title, onClose, wide, children, foot }) {
+  useEffect(() => {
+    const k = e => { if (e.key === 'Escape') onClose && onClose(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, []);
+  return html`<div class="ov"><div class=${'modal' + (wide ? ' wide' : '')}>
+    <header><b>${title}</b><button onClick=${onClose} title="Close">×</button></header>
+    <div class="body">${children}</div>
+    ${foot ? html`<footer>${foot}</footer>` : ''}
+  </div></div>`;
+}
+
+function Combo({ options, value, onChange }) {
+  const [id] = useState(() => 'dl' + (++uid));
+  const labelOf = v => options.find(o => String(o.id) === String(v))?.label || '';
+  const [t, setT] = useState(labelOf(value));
+  useEffect(() => { setT(labelOf(value)); }, [value, options.length]);
+  return html`<input list=${id} value=${t} placeholder="Type to search…"
+      onInput=${e => { const v = e.target.value; setT(v); const o = options.find(o => o.label === v); onChange(o ? o.id : null); }} />
+    <datalist id=${id}>${options.map(o => html`<option value=${o.label}></option>`)}</datalist>`;
+}
+
+function LookupSelect({ k, value, onChange, opts, blank = '— select —' }) {
+  const { L, ready } = useLookups(k ? [k] : []);
+  const options = opts || L[k] || [];
+  if (!opts && !ready) return html`<select disabled><option>Loading…</option></select>`;
+  if (options.length > 40) return html`<${Combo} options=${options} value=${value} onChange=${onChange} />`;
+  return html`<select value=${value ?? ''} onChange=${e => { const o = options.find(o => String(o.id) === e.target.value); onChange(o ? o.id : null); }}>
+    <option value="">${blank}</option>
+    ${options.map(o => html`<option value=${o.id}>${o.label}</option>`)}
+  </select>`;
+}
+
+// one input, chosen by field type: text | num | money | date | bool | select | lk | area
+function Input({ f, v, set, disabled }) {
+  const t = f.t || 'text';
+  if (t === 'bool') return html`<input type="checkbox" checked=${!!v} disabled=${disabled} onChange=${e => set(e.target.checked)} />`;
+  if (t === 'lk') return disabled
+    ? html`<input disabled value=${v ?? ''} />`
+    : html`<${LookupSelect} k=${f.lk} opts=${f.opts} value=${v} onChange=${set} blank=${f.blank} />`;
+  if (t === 'select') return html`<select value=${v ?? ''} disabled=${disabled} onChange=${e => set(e.target.value)}>
+      ${f.req ? '' : html`<option value="">—</option>`}
+      ${f.opts.map(o => Array.isArray(o) ? html`<option value=${o[0]}>${o[1]}</option>` : html`<option value=${o}>${o}</option>`)}</select>`;
+  if (t === 'area') return html`<textarea rows="3" disabled=${disabled} value=${v ?? ''} onInput=${e => set(e.target.value)}></textarea>`;
+  const type = t === 'num' || t === 'money' ? 'number' : t === 'date' ? 'date' : 'text';
+  return html`<input type=${type} step=${t === 'money' ? '0.01' : 'any'} disabled=${disabled} value=${v ?? ''}
+                     onInput=${e => set(e.target.value)} />`;
+}
+const Field = ({ f, children }) => html`<label class=${'f' + (f.wide ? ' wide' : '')}>${f.label}${f.req ? ' *' : ''}${children}${f.hint ? html`<span class="h">${f.hint}</span>` : ''}</label>`;
+
+// turn form state into what the database expects
+function clean(fields, vals) {
+  const out = {};
+  for (const f of fields) {
+    if (f.form === false || f.ro) continue;
+    let v = vals[f.k]; const t = f.t || 'text';
+    if (t === 'bool') v = !!v;
+    else if (v === '' || v === undefined || v === null) v = null;
+    else if (t === 'num' || t === 'money') v = Number(v);
+    else if (typeof v === 'string') v = v.trim();
+    out[f.k] = v;
+  }
+  return out;
+}
+function missing(fields, vals) {
+  const f = fields.find(f => f.req && f.form !== false && !f.ro && (vals[f.k] === '' || vals[f.k] === null || vals[f.k] === undefined));
+  return f ? f.label : null;
+}
+
+// a form inside a modal.  onSave(values, cleanValues) may throw - the dialog then stays open.
+function FormModal({ title, fields, init = {}, onSave, onClose, saveLabel = 'Save', editing, wide, top, bottom }) {
+  const [v, setV] = useState(() => {
+    const o = {}; for (const f of fields) o[f.k] = init[f.k] ?? f.def ?? (f.t === 'bool' ? false : ''); return o;
+  });
+  const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    const m = missing(fields, v); if (m) return toast('Please fill in: ' + m, 'err');
+    setBusy(true);
+    try { await onSave(v, clean(fields, v)); onClose(); } catch (e) { if (!e.__shown) toast(e.message, 'err'); }
+    setBusy(false);
+  };
+  const shown = fields.filter(f => f.form !== false);
+  return html`<${Modal} title=${title} onClose=${onClose} wide=${wide}
+      foot=${html`<button class="btn" onClick=${onClose}>Cancel</button>
+                  <button class="btn pri" disabled=${busy} onClick=${submit}>${busy ? 'Saving…' : saveLabel}</button>`}>
+    ${top}
+    <div class="grid">${shown.map(f => html`<${Field} f=${f}><${Input} f=${f} v=${v[f.k]} set=${x => setV(s => ({ ...s, [f.k]: x }))}
+        disabled=${f.ro || (editing && f.roEdit)} /></${Field}>`)}</div>
+    ${bottom ? bottom(v, setV) : ''}
+  </${Modal}>`;
+}
+
+// ---------------------------------------------------------------- tables
+function cellText(c, r, lmap) {
+  if (c.get) return c.get(r, lmap);
+  const v = r[c.k];
+  if (c.lk) return lmap?.[c.lk]?.get(String(v)) ?? '';
+  return v;
+}
+function Cell({ c, r, lmap }) {
+  const v = cellText(c, r, lmap);
+  const t = c.t || 'text';
+  if (c.render) return c.render(r, v);
+  if (t === 'money') return html`<td class=${'n' + (Number(v) < 0 ? ' neg' : '')}>${money(v)}</td>`;
+  if (t === 'num') return html`<td class="n">${num0(v)}</td>`;
+  if (t === 'date') return html`<td>${fdate(v)}</td>`;
+  if (t === 'ts') return html`<td>${v ? new Date(v).toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' }) : ''}</td>`;
+  if (t === 'bool') return html`<td>${v ? '✓' : ''}</td>`;
+  if (t === 'tag') return html`<td>${v ? html`<span class=${'tag ' + v}>${v}</span>` : ''}</td>`;
+  return html`<td>${v ?? ''}</td>`;
+}
+function Table({ cols, rows, foot, empty = 'Nothing to show yet.', lmap, actions, max }) {
+  if (!rows || !rows.length) return html`<div class="tw"><div class="empty">${empty}</div></div>`;
+  const shown = max ? rows.slice(0, max) : rows;
+  return html`<div class="tw"><table>
+    <thead><tr>${cols.map(c => html`<th class=${['money', 'num'].includes(c.t) ? 'n' : ''}>${c.label}</th>`)}${actions ? html`<th></th>` : ''}</tr></thead>
+    <tbody>${shown.map(r => html`<tr>${cols.map(c => html`<${Cell} c=${c} r=${r} lmap=${lmap} />`)}
+      ${actions ? html`<td style="white-space:nowrap">${actions(r).filter(a => a && a.show !== false).map(a =>
+        html`<button class=${'btn sm ' + (a.bad ? 'bad' : '')} style="margin-right:4px" onClick=${safe(a.fn)}>${a.label}</button>`)}</td>` : ''}</tr>`)}</tbody>
+    ${foot ? html`<tfoot>${foot}</tfoot>` : ''}
+  </table></div>${max && rows.length > max ? html`<div class="muted" style="padding:6px">Showing first ${max} of ${rows.length}. Use the search box to narrow down.</div>` : ''}`;
+}
+function Loading({ r }) {
+  if (r.err) return html`<div class="card"><b class="neg">Could not load.</b> <span class="muted">${r.err.message}</span> <button class="btn sm" onClick=${r.reload}>Retry</button></div>`;
+  return html`<div class="spin">Loading…</div>`;
+}
+const csvButton = (name, rows, cols, lmap) => html`<button class="btn" onClick=${() => download(name + '.csv', toCSV(rows, cols.map(c => ({ ...c, csv: c.csv || (r => cellText(c, r, lmap)) }))))}>⬇ CSV</button>`;
+
+// ------------------------------------------------ the generic screen (the "Access form")
+function DataScreen({ title, table, fields, write = [], del = false, order = 'id', desc = true, filter, actions, toolbar,
+                      hideNew = false, defaults = {}, idk = 'id', limit = 1000, select = '*', note, importCsv, tabs, load }) {
+  const keys = useMemo(() => [...new Set(fields.filter(f => f.lk).map(f => f.lk))], []);
+  const { L } = useLookups(keys);
+  const lmap = useMemo(() => { const m = {}; for (const k of keys) m[k] = new Map((L[k] || []).map(o => [String(o.id), o.label])); return m; }, [L]);
+  const r = useLoad(() => { if (load) return load(); let b = sb.from(table).select(select); if (filter) b = filter(b); return q(b.order(order, { ascending: !desc }).limit(limit)); }, [table]);
+  const [search, setSearch] = useState('');
+  const [dlg, setDlg] = useState(null);
+  const canW = write === null ? false : write.length ? can(...write) : can();
+  const cols = fields.filter(f => f.list !== false);
+  const rows = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    return (r.data || []).filter(x => !s || cols.some(c => String(cellText(c, x, lmap) ?? '').toLowerCase().includes(s)));
+  }, [r.data, search, lmap]);
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  const save = async (v, vals) => {
+    if (dlg.row) await q(sb.from(table).update(vals).eq(idk, dlg.row[idk])); else await q(sb.from(table).insert({ ...defaults, ...vals }));
+    cache.clear(); toast('Saved.'); r.reload();
+  };
+  const remove = async row => {
+    if (!confirm('Delete this record? This cannot be undone.')) return;
+    await q(sb.from(table).delete().eq(idk, row[idk])); cache.clear(); toast('Deleted.'); r.reload();
+  };
+  const rowActions = row => [
+    canW && { label: 'Edit', fn: () => setDlg({ row }) },
+    ...(actions ? actions(row, r.reload) : []),
+    canW && del && { label: 'Delete', bad: true, fn: () => remove(row) }
+  ];
+  return html`<div>
+    ${tabs || ''}
+    <div class="row noprint" style="margin-bottom:12px">
+      <input style="max-width:280px" placeholder="Search…" value=${search} onInput=${e => setSearch(e.target.value)} />
+      <span class="muted">${rows.length} record${rows.length === 1 ? '' : 's'}</span><span class="grow"></span>
+      ${toolbar ? toolbar(r.reload) : ''}
+      ${csvButton(table, rows, cols, lmap)}
+      ${canW && importCsv ? html`<button class="btn" onClick=${() => setDlg({ csv: true })}>⬆ Import CSV</button>` : ''}
+      ${canW && !hideNew ? html`<button class="btn pri" onClick=${() => setDlg({ row: null })}>+ New</button>` : ''}
+    </div>
+    ${note ? html`<div class="muted" style="margin-bottom:10px">${note}</div>` : ''}
+    <${Table} cols=${cols} rows=${rows} lmap=${lmap} actions=${(canW || actions) ? rowActions : null} max=${500} />
+    ${dlg && !dlg.csv ? html`<${FormModal} title=${(dlg.row ? 'Edit ' : 'New ') + title} fields=${fields} init=${dlg.row || {}} editing=${!!dlg.row}
+        onSave=${save} onClose=${() => setDlg(null)} wide=${fields.length > 12} />` : ''}
+    ${dlg && dlg.csv ? html`<${CsvImport} table=${table} fields=${fields} conflict=${importCsv} onClose=${() => { setDlg(null); r.reload(); }} />` : ''}
+  </div>`;
+}
+
+// bulk import: the CSV header row must use the column names (a template can be downloaded)
+function CsvImport({ table, fields, conflict, onClose }) {
+  const cols = fields.filter(f => f.form !== false && !f.ro && f.t !== 'lk');
+  const [rows, setRows] = useState(null); const [busy, setBusy] = useState(false);
+  const onFile = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const data = parseCSV(await f.text()); const head = data[0].map(x => x.trim());
+    const bad = head.filter(x => !cols.some(c => c.k === x));
+    if (bad.length) { toast('Unknown column(s): ' + bad.join(', ') + '. Download the template to see valid names.', 'err'); return; }
+    const out = data.slice(1).map(r => {
+      const o = {};
+      head.forEach((k, i) => {
+        const c = cols.find(c => c.k === k); const v = (r[i] ?? '').trim();
+        o[k] = v === '' ? null : (c.t === 'num' || c.t === 'money') ? Number(v) : c.t === 'bool' ? /^(1|true|yes|y)$/i.test(v) : v;
+      });
+      return o;
+    });
+    setRows(out);
+  };
+  const go = safe(async () => {
+    setBusy(true);
+    try {
+      for (let i = 0; i < rows.length; i += 200) {
+        await q(sb.from(table).upsert(rows.slice(i, i + 200), { onConflict: conflict }));
+      }
+      cache.clear(); toast(`${rows.length} rows imported.`); onClose();
+    } finally { setBusy(false); }
+  });
+  return html`<${Modal} title=${'Import ' + table + ' from CSV'} onClose=${onClose}
+      foot=${html`<button class="btn" onClick=${onClose}>Cancel</button><button class="btn pri" disabled=${!rows || busy} onClick=${go}>${busy ? 'Importing…' : 'Import ' + (rows ? rows.length + ' rows' : '')}</button>`}>
+    <p>Existing rows with the same <b>${conflict}</b> are updated; new ones are added.</p>
+    <p><button class="btn sm" onClick=${() => download(table + '_template.csv', cols.map(c => c.k).join(',') + '\n')}>Download template</button></p>
+    <p class="muted">Columns: ${cols.map(c => c.k).join(', ')}</p>
+    <input type="file" accept=".csv,text/csv" onChange=${onFile} />
+    ${rows ? html`<p class="pos">Ready: ${rows.length} rows read.</p>` : ''}
+  </${Modal}>`;
+}
+
+// ------------------------------------------------ printable block (statements, reports, receipts)
+function Printable({ title, sub, children, right }) {
+  return html`<div class="card printable">
+    <div class="row" style="margin-bottom:8px">
+      <div class="grow"><h2 style="margin:0;color:var(--p)">${SET.OrgName || 'Organisation'}</h2>
+        <div class="muted">${[SET.OrgAddress, SET.OrgPhone, SET.OrgEmail, SET.OrgKRAPIN && 'PIN ' + SET.OrgKRAPIN].filter(Boolean).join(' · ')}</div></div>
+      <div style="text-align:right"><b>${title}</b><div class="muted">${sub || ''}</div></div>
+    </div>
+    ${children}
+    <div class="muted" style="font-size:11px;margin-top:8px">Generated ${fdt(new Date())} by ${ME.full_name || ME.email || ''}</div>
+    <div class="row noprint" style="margin-top:10px">${right || ''}<span class="grow"></span><button class="btn" onClick=${() => window.print()}>🖨 Print / Save PDF</button></div>
+  </div>`;
+}
+const Tabs = ({ list, on, set }) => html`<div class="tabs noprint">${list.map(([k, l]) => html`<a class=${on === k ? 'on' : ''} onClick=${() => set(k)}>${l}</a>`)}</div>`;
+
+
+/* ---- ERP helpers */
+const go = path => { location.hash = '#/' + path; };
+const ask = msg => { const v = prompt(msg); return v && v.trim() ? v.trim() : null; };
+const sumBy = (rows, k) => (rows || []).reduce((s, r) => s + Number(r[k] || 0), 0);
+const tag = v => v ? html`<span class=${'tag ' + String(v).replace(/^No Show$/, 'No-Show').split(' ')[0]}>${v}</span>` : '';
+const col = (label, k, t, extra = {}) => ({ label, k, t, ...extra });
+const tagCol = (label, k) => ({ label, k, render: (r, v) => html`<td>${tag(v)}</td>` });
+
+// a button that opens a form.  onSave(values, key) - key is fixed for the life of the dialog (safe retry)
+function Act({ label, cls = '', title, fields, init = {}, onSave, saveLabel, wide, top, show = true }) {
+  const [key, setKey] = useState(null);
+  if (!show) return '';
+  return html`<button class=${'btn ' + cls} onClick=${() => setKey(newKey())}>${label}</button>
+    ${key ? html`<${FormModal} title=${title || label} fields=${fields} init=${init} top=${top} wide=${wide} saveLabel=${saveLabel || 'Save'}
+      onSave=${(v, c) => onSave(c, key)} onClose=${() => setKey(null)} />` : ''}`;
+}
+// searchable list over any query
+function List({ name, load, deps = [], cols, actions, toolbar, empty, note, foot }) {
+  const r = useLoad(load, deps);
+  const [s, setS] = useState('');
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  const q1 = s.trim().toLowerCase();
+  const rows = r.data.filter(x => !q1 || cols.some(c => String(cellText(c, x) ?? '').toLowerCase().includes(q1)));
+  return html`<div>
+    <div class="row noprint" style="margin-bottom:12px">
+      <input style="max-width:280px" placeholder="Search…" value=${s} onInput=${e => setS(e.target.value)} />
+      <span class="muted">${rows.length} record${rows.length === 1 ? '' : 's'}</span><span class="grow"></span>
+      ${toolbar ? toolbar(r.reload) : ''}${csvButton(name, rows, cols)}
+    </div>
+    ${note ? html`<div class="muted" style="margin-bottom:10px">${note}</div>` : ''}
+    <${Table} cols=${cols} rows=${rows} actions=${actions ? row => actions(row, r.reload) : null} empty=${empty} foot=${foot && foot(rows)} max=${500} />
+  </div>`;
+}
+// editable rows for invoices, orders, journals ...
+function LinesEditor({ cols, rows, setRows, blank = {} }) {
+  const set = (i, k, v) => setRows(rs => rs.map((r, j) => j === i ? { ...r, [k]: v } : r));
+  return html`<div class="tw" style="margin:10px 0"><table class="lines"><thead><tr>${cols.map(c => html`<th>${c.label}</th>`)}<th></th></tr></thead>
+    <tbody>${rows.map((r, i) => html`<tr key=${r._k || i}>${cols.map(c => html`<td style=${c.w ? 'min-width:' + c.w + 'px' : ''}>
+        ${c.ro ? c.ro(r) : html`<${Input} f=${c} v=${r[c.k]} set=${v => set(i, c.k, v)} />`}</td>`)}
+      <td><button class="btn sm bad" title="Remove line" onClick=${() => setRows(rs => rs.filter((_, j) => j !== i))}>×</button></td></tr>`)}</tbody></table></div>
+    <button class="btn sm" onClick=${() => setRows(rs => [...rs, { _k: newKey(), ...blank }])}>+ Add line</button>`;
+}
+
+/* =====================================================================
+   4.  Dashboard, patients, appointments
+   ===================================================================== */
+const Kpi = (label, value, path) => html`<div class="kpi" style=${path ? 'cursor:pointer' : ''} onClick=${() => path && go(path)}><span>${label}</span><b>${value}</b></div>`;
+
+function Dashboard() {
+  const r = useLoad(() => rpc('dashboard'));
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  const d = r.data, p = d.patients, m = d.money, al = d.alerts || {};
+  const alerts = [['approvals', 'request(s) waiting for approval', 'approvals'], ['mpesa', 'M-Pesa payment(s) not matched', 'mpesa'],
+    ['low_stock', 'item(s) at or below reorder level', 'stock'], ['expiring', 'batch(es) expiring within 90 days', 'stock'],
+    ['equipment', 'equipment item(s) need attention', 'equipment']].filter(a => al[a[0]] > 0);
+  const max = Math.max(1, ...((m && d.trend) || []).map(t => Number(t.revenue)));
+  return html`<div>
+    <div class="kpis">${Kpi('Appointments today', d.today.appointments, 'appointments')}${Kpi('Waiting now', d.today.waiting, 'appointments')}
+      ${p ? html`${Kpi('Patients', p.total, 'patients')}${Kpi('New this month', p.new)}${Kpi('Returning this month', p.returning)}${Kpi('Visits', p.visits)}${Kpi('Cancelled', p.cancelled)}${Kpi('No-shows', p.no_show)}` : ''}
+    </div>
+    ${m ? html`<div class="kpis">${Kpi('Collected today', money(m.collected_today), 'receipts')}${Kpi('Collected this month', money(m.collected))}
+      ${Kpi('Revenue this month', money(m.revenue), 'reports')}${Kpi('Profit this month', money(m.revenue - m.direct - m.expenses))}
+      ${Kpi('Patients owe', money(m.receivable_patients), 'invoices')}${Kpi('Insurers owe', money(m.receivable_payers), 'claims')}
+      ${Kpi('We owe suppliers', money(m.payable), 'bills')}${Kpi('Cash and bank', money(m.cash))}</div>` : ''}
+    ${alerts.length ? html`<div class="card"><h3>Needs attention</h3>${alerts.map(a => html`<div><a href=${'#/' + a[2]}>${al[a[0]]} ${a[1]}</a></div>`)}</div>` : ''}
+    ${m && d.trend ? html`<div class="card"><h3>Revenue, last six months (${cur()})</h3><div class="bars">${d.trend.map(t => html`<div>${num0(t.revenue)}<i style=${'height:' + Math.round(110 * Math.max(0, t.revenue) / max) + 'px'}></i>${t.month}</div>`)}</div></div>` : ''}
+    ${p && p.referrals.length ? html`<div class="card"><h3>Referral sources (all patients)</h3><${Table} cols=${[col('Source', 'source'), col('Patients', 'n', 'num')]} rows=${p.referrals} /></div>` : ''}
+  </div>`;
+}
+
+const PATIENT_FIELDS = [
+  { k: 'patient_no', label: 'Patient no.', form: false },
+  { k: 'first_name', label: 'First name', req: true }, { k: 'middle_name', label: 'Middle name', list: false }, { k: 'last_name', label: 'Last name', req: true },
+  { k: 'gender', label: 'Gender', t: 'select', opts: ['Female', 'Male', 'Other'] }, { k: 'dob', label: 'Date of birth', t: 'date' },
+  { k: 'phone', label: 'Phone' }, { k: 'id_number', label: 'ID / passport no.', list: false }, { k: 'email', label: 'Email', list: false },
+  { k: 'address', label: 'Address', list: false }, { k: 'county', label: 'County', list: false }, { k: 'referral_source', label: 'Referred by', list: false },
+  { k: 'guardian_name', label: 'Guardian name', list: false, hint: 'Required for minors' }, { k: 'guardian_relationship', label: 'Relationship', list: false },
+  { k: 'guardian_phone', label: 'Guardian phone', list: false }, { k: 'guardian_id_number', label: 'Guardian ID no.', list: false },
+  { k: 'status', label: 'Status', t: 'select', opts: ['Active', 'Inactive', 'Deceased'], def: 'Active', req: true }
+];
+const isMinor = dob => { if (!dob) return false; const d = new Date(dob); d.setFullYear(d.getFullYear() + 18); return d > new Date(nairobiToday()); };
+function checkGuardian(v) { if (isMinor(v.dob) && !(v.guardian_name && v.guardian_phone)) throw new Error('This patient is a minor: enter the guardian name and phone.'); }
+
+async function registerPatient(v) {
+  checkGuardian(v);
+  const dup = await rpc('find_duplicates', { p_first: v.first_name, p_last: v.last_name, p_dob: v.dob, p_phone: v.phone, p_id_number: v.id_number });
+  if (dup && dup.length && !confirm('Possible duplicate(s):\n\n' + dup.map(d => `${d.patient_no}  ${d.name}  ${fdate(d.dob)}  ${d.phone || ''}`).join('\n') + '\n\nRegister a NEW patient anyway?'))
+    throw Object.assign(new Error('cancelled'), { __shown: true });
+  const row = (await q(sb.from('patients').insert(v).select()))[0];
+  cache.clear(); toast('Registered ' + row.patient_no); go('patient/' + row.id);
+}
+function Patients() {
+  return html`<${List} name="patients" load=${() => q(sb.from('patients').select('*').order('id', { ascending: false }).limit(2000))}
+    cols=${PATIENT_FIELDS.filter(f => f.list !== false).map(f => f.k === 'dob' ? { ...f, t: 'date' } : f.k === 'status' ? tagCol('Status', 'status') : { ...f, t: undefined })}
+    toolbar=${() => html`<${Act} label="+ Register patient" cls="pri" wide=${true} show=${can('receptionist', 'clinician')} fields=${PATIENT_FIELDS.filter(f => f.form !== false && f.k !== 'status')} onSave=${registerPatient} />`}
+    actions=${row => [{ label: 'Open', fn: () => go('patient/' + row.id) }]} />`;
+}
+
+function Patient({ arg }) {
+  const id = Number(arg);
+  const r = useLoad(async () => (await q(sb.from('patients').select('*').eq('id', id)))[0] || null, [id]);
+  const [tab, setTab] = useState('overview');
+  if (!r.data) return r.loading || r.err ? html`<${Loading} r=${r} />` : html`<div class="card">Patient not found.</div>`;
+  const p = r.data;
+  const tabs = [['overview', 'Overview'], ['appointments', 'Appointments'], ['insurance', 'Insurance & consent']];
+  if (can('cashier', 'accountant', 'receptionist', 'management')) tabs.push(['billing', 'Billing']);
+  if (has('clinician', 'technician', 'neurotherapist')) tabs.push(['clinical', 'Clinical record']);
+  if (has('counsellor')) tabs.push(['counselling', 'Counselling (confidential)']);
+  const mine = b => b.eq('patient_id', id);
+  const edit = async v => { checkGuardian(v); await q(sb.from('patients').update(v).eq('id', id)); cache.clear(); toast('Saved.'); r.reload(); };
+  return html`<div>
+    <div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${fname(p)}</h2>
+      <div class="muted">${p.patient_no} · ${p.gender || ''} · born ${fdate(p.dob) || 'not recorded'} ${isMinor(p.dob) ? '· MINOR' : ''} · ${p.phone || 'no phone'}</div></div>
+      ${tag(p.status)}
+      <${Act} label="Edit details" show=${can('receptionist', 'clinician')} wide=${true} fields=${PATIENT_FIELDS.filter(f => f.form !== false)} init=${p} onSave=${edit} />
+    </div></div>
+    <${Tabs} list=${tabs} on=${tab} set=${setTab} />
+    ${tab === 'overview' ? html`<div>
+      <div class="card"><div class="grid">${PATIENT_FIELDS.filter(f => f.form !== false && p[f.k]).map(f => html`<div><div class="muted">${f.label}</div>${f.t === 'date' ? fdate(p[f.k]) : p[f.k]}</div>`)}</div></div>
+      <h3>Emergency contacts</h3>
+      <${DataScreen} key="contacts" title="contact" table="patient_contacts" filter=${mine} defaults=${{ patient_id: id }} write=${['receptionist', 'clinician']}
+        fields=${[{ k: 'name', label: 'Name', req: true }, { k: 'relationship', label: 'Relationship' }, { k: 'phone', label: 'Phone' }, { k: 'is_emergency', label: 'Emergency contact', t: 'bool', def: true }]} /></div>` : ''}
+    ${tab === 'appointments' ? html`<${AppointmentList} patient=${p} />` : ''}
+    ${tab === 'insurance' ? html`<div>
+      <h3>Insurance / corporate membership</h3>
+      <${DataScreen} key="memberships" title="membership" table="patient_memberships" filter=${mine} defaults=${{ patient_id: id }} write=${['receptionist', 'clinician', 'accountant']}
+        fields=${[{ k: 'payer_id', label: 'Insurer / company', t: 'lk', lk: 'payers', req: true }, { k: 'member_no', label: 'Member no.', req: true }, { k: 'scheme', label: 'Scheme' },
+          { k: 'valid_from', label: 'Valid from', t: 'date' }, { k: 'valid_to', label: 'Valid to', t: 'date' }, { k: 'is_active', label: 'Active', t: 'bool', def: true }]} />
+      <h3>Pre-authorisations</h3>
+      <${DataScreen} key="preauth" title="pre-authorisation" table="preauthorisations" filter=${mine} defaults=${{ patient_id: id }} write=${['receptionist', 'clinician', 'accountant']}
+        fields=${[{ k: 'payer_id', label: 'Insurer / company', t: 'lk', lk: 'payers', req: true }, { k: 'reference', label: 'Reference' }, { k: 'requested_on', label: 'Requested on', t: 'date', def: nairobiToday(), req: true },
+          { k: 'amount', label: 'Amount', t: 'money', def: 0, req: true }, { k: 'status', label: 'Status', t: 'select', opts: ['Requested', 'Approved', 'Declined', 'Used', 'Expired'], def: 'Requested', req: true }, { k: 'remarks', label: 'Remarks' }]} />
+      <h3>Consent history</h3>
+      <${List} name="consents" load=${() => q(sb.from('patient_consents').select('*').eq('patient_id', id).order('id', { ascending: false }))}
+        note="Consent entries are never edited. To withdraw consent, add a new entry."
+        cols=${[col('Date', 'consent_date', 'date'), col('Consent for', 'consent_type'), col('Granted', 'granted', 'bool'), col('Given by', 'given_by'), col('Remarks', 'remarks')]}
+        toolbar=${reload => html`<${Act} label="+ Record consent" cls="pri" show=${can('receptionist', 'clinician', 'accountant')}
+          fields=${[{ k: 'consent_type', label: 'Consent for', t: 'select', opts: ['Treatment', 'Data processing', 'Sharing with insurer', 'Sharing with referrer', 'Reminders', 'Research'], req: true },
+            { k: 'granted', label: 'Consent granted', t: 'bool', def: true }, { k: 'given_by', label: 'Given by' }, { k: 'consent_date', label: 'Date', t: 'date', def: nairobiToday(), req: true }, { k: 'remarks', label: 'Remarks', wide: true }]}
+          onSave=${async v => { await q(sb.from('patient_consents').insert({ ...v, patient_id: id })); toast('Recorded.'); reload(); }} />`} /></div>` : ''}
+    ${tab === 'billing' ? html`<${PatientBilling} patient=${p} />` : ''}
+    ${tab === 'clinical' ? html`<${Chart} patient=${p} />` : ''}
+    ${tab === 'counselling' ? html`<${Counselling} patient=${p} />` : ''}
+  </div>`;
+}
+
+// ------------------------------------------------ appointments
+const NEXT_STATUS = { Requested: ['Confirmed', 'Cancelled'], Confirmed: ['Checked In', 'No Show', 'Cancelled'], 'Checked In': ['In Progress', 'Cancelled'], 'In Progress': ['Completed'] };
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+function range(view, day) {
+  if (view === 'week') { const dow = (new Date(day + 'T12:00:00Z').getUTCDay() + 6) % 7; const f = addDays(day, -dow); return [f, addDays(f, 7)]; }
+  if (view === 'month') { const f = day.slice(0, 8) + '01'; return [f, addDays(f, 32).slice(0, 8) + '01']; }
+  return [day, addDays(day, 1)];
+}
+const ts = (d, t) => `${d}T${t.length === 5 ? t + ':00' : t}+03:00`;
+function apptFields(patient) {
+  return [
+    ...(patient ? [] : [{ k: 'patient_id', label: 'Patient', t: 'lk', lk: 'patients', req: true }]),
+    { k: 'service_id', label: 'Service', t: 'lk', lk: 'services' }, { k: 'provider_id', label: 'With', t: 'lk', lk: 'providers' },
+    { k: 'room_id', label: 'Room', t: 'lk', lk: 'rooms' }, { k: 'equipment_id', label: 'Equipment', t: 'lk', lk: 'equipment' },
+    { k: 'date', label: 'Date', t: 'date', def: nairobiToday(), req: true }, { k: 'time', label: 'Time (HH:MM, 24h)', req: true, hint: 'e.g. 14:30' },
+    { k: 'minutes', label: 'Minutes', t: 'num', def: 30, req: true }, { k: 'remarks', label: 'Remarks', wide: true }];
+}
+function apptRow(v, patient) {
+  if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v.time)) throw new Error('Enter the time as HH:MM, e.g. 09:00');
+  const { date, time, ...rest } = v;
+  return { ...rest, ...(patient ? { patient_id: patient.id } : {}), starts_at: ts(date, time.padStart(5, '0')) };
+}
+const needId = v => Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null));
+function AppointmentList({ patient }) {
+  const [view, setView] = useState('day'); const [day, setDay] = useState(nairobiToday());
+  const { L, ready } = useLookups(['providers', 'rooms']);
+  const who = id => (L.providers || []).find(o => o.id === id)?.label || '';
+  const room = id => (L.rooms || []).find(o => o.id === id)?.label || '';
+  const load = () => {
+    let b = sb.from('appointments').select('*,patient:patients(patient_no,first_name,last_name),service:services(name,category)');
+    if (patient) return q(b.eq('patient_id', patient.id).order('starts_at', { ascending: false }).limit(500));
+    const [f, t] = range(view, day);
+    return q(b.gte('starts_at', ts(f, '00:00')).lt('starts_at', ts(t, '00:00')).order('starts_at').limit(2000));
+  };
+  if (!ready) return html`<div class="spin">Loading…</div>`;
+  const staff = can('receptionist', 'clinician', 'technician', 'neurotherapist', 'counsellor');
+  const update = async (id, vals, reload) => { await q(sb.from('appointments').update(vals).eq('id', id)); toast('Saved.'); reload(); };
+  const [f, t] = range(view, day);
+  return html`<div>
+    ${patient ? '' : html`<div class="row noprint" style="margin-bottom:10px">
+      <${Tabs} list=${[['day', 'Day'], ['week', 'Week'], ['month', 'Month']]} on=${view} set=${setView} />
+      <input type="date" style="max-width:170px" value=${day} onInput=${e => e.target.value && setDay(e.target.value)} />
+      <span class="muted">${view === 'day' ? day : f + ' to ' + addDays(t, -1)}</span></div>`}
+    <${List} name="appointments" key=${view + day} load=${load}
+      cols=${[col('Date', 'd', null, { get: r => dayOf(r.starts_at) }), col('Time', 't', null, { get: r => ftime(r.starts_at) }), col('Min', 'minutes', 'num'),
+        col('Patient', 'p', null, { get: r => r.patient ? r.patient.patient_no + ' ' + fname(r.patient) : '' }), col('Service', 's', null, { get: r => r.service?.name }),
+        col('With', 'w', null, { get: r => who(r.provider_id) }), col('Room', 'rm', null, { get: r => room(r.room_id) }), tagCol('Status', 'status'), col('Remarks', 'remarks')]}
+      toolbar=${reload => staff ? html`
+        <${Act} label="+ Book" cls="pri" fields=${apptFields(patient)} init=${{ date: day }}
+          onSave=${async v => { await q(sb.from('appointments').insert(needId(apptRow(v, patient)))); toast('Booked.'); reload(); }} />
+        <${Act} label="Book recurring" fields=${[...apptFields(patient).filter(f => !['equipment_id', 'remarks'].includes(f.k)), { k: 'every', label: 'Repeat every (days)', t: 'num', def: 7, req: true }, { k: 'count', label: 'Number of visits', t: 'num', def: 6, req: true }]}
+          onSave=${async v => { const a = apptRow(v, patient); const n = await rpc('book_recurring', { p_patient: a.patient_id, p_service: a.service_id, p_provider: a.provider_id, p_room: a.room_id, p_start: a.starts_at, p_minutes: a.minutes, p_every_days: v.every, p_count: v.count }); toast(n + ' appointments booked.'); reload(); }} />` : ''}
+      actions=${(r, reload) => [
+        ...(staff ? (NEXT_STATUS[r.status] || []).map(s => ({ label: s, bad: s === 'Cancelled' || s === 'No Show', fn: () => update(r.id, { status: s }, reload) })) : []),
+        staff && ['Requested', 'Confirmed'].includes(r.status) && { label: 'Move', fn: async () => {
+          const v = ask('New date and time (YYYY-MM-DD HH:MM)'); if (!v) return;
+          const m = v.match(/^(\d{4}-\d\d-\d\d) +(\d\d:\d\d)$/); if (!m) return toast('Use the format YYYY-MM-DD HH:MM', 'err');
+          await update(r.id, { starts_at: ts(m[1], m[2]) }, reload); } },
+        staff && r.status === 'Completed' && { label: 'Follow-up', fn: async () => {
+          const v = ask('Follow-up date and time (YYYY-MM-DD HH:MM)'); if (!v) return;
+          const m = v.match(/^(\d{4}-\d\d-\d\d) +(\d\d:\d\d)$/); if (!m) return toast('Use the format YYYY-MM-DD HH:MM', 'err');
+          await q(sb.from('appointments').insert(needId({ patient_id: r.patient_id, service_id: r.service_id, provider_id: r.provider_id, room_id: r.room_id, minutes: r.minutes, follow_up_of: r.id, starts_at: ts(m[1], m[2]) }))); toast('Follow-up booked.'); reload(); } },
+        can('cashier', 'accountant') && r.service_id && !['Cancelled', 'No Show'].includes(r.status) && !['Diagnostic', 'Neurotherapy'].includes(r.service?.category) && { label: 'Bill', fn: () => go(`newinvoice/${r.patient_id}/Appointment/${r.id}/${r.service_id}`) },
+        !patient && { label: 'Patient', fn: () => go('patient/' + r.patient_id) }
+      ]} />
+  </div>`;
+}
+const Appointments = () => html`<${AppointmentList} />`;
+
+/* =====================================================================
+   5.  Clinical record, diagnostics, neurotherapy, counselling
+       Every read and write goes through a database function that checks the
+       role and records the access in the audit log.
+   ===================================================================== */
+const VITALS = [['bp', 'Blood pressure'], ['pulse', 'Pulse'], ['temp', 'Temperature'], ['resp', 'Respiratory rate'], ['spo2', 'SpO2'], ['weight', 'Weight (kg)'], ['height', 'Height (cm)']];
+const ENC_TEXT = [['complaint', 'Presenting complaint'], ['history', 'History'], ['observations', 'Observations'], ['assessment', 'Assessment'], ['diagnosis', 'Diagnosis'], ['treatment_plan', 'Treatment plan'], ['referral', 'Referral']];
+const Block = (label, text) => text ? html`<div><div class="muted">${label}</div><div class="pre">${text}</div></div>` : '';
+
+function Chart({ patient }) {
+  const id = patient.id;
+  const r = useLoad(() => rpc('patient_chart', { p_patient: id }), [id]);
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  const d = r.data, med = d.medical || {};
+  const doc = has('clinician'), notesOk = has('clinician', 'neurotherapist');
+  const encFields = [...ENC_TEXT.map(([k, label]) => ({ k, label, t: 'area', wide: true })), ...VITALS.map(([k, label]) => ({ k: 'v_' + k, label })),
+    { k: 'close', label: 'Close this encounter (no further edits)', t: 'bool' }];
+  const encInit = e => e ? { ...e, ...Object.fromEntries(VITALS.map(([k]) => ['v_' + k, (e.vitals || {})[k] || ''])) } : {};
+  const saveEnc = e => async v => {
+    const data = Object.fromEntries(ENC_TEXT.map(([k]) => [k, v[k]]));
+    data.vitals = Object.fromEntries(VITALS.map(([k]) => [k, v['v_' + k]]).filter(x => x[1]));
+    await rpc('save_encounter', { p_id: e ? e.id : null, p_patient: id, p: data, p_appointment: null, p_close: v.close }, 'Encounter saved.'); r.reload();
+  };
+  const call = async (fn, args, msg) => { await rpc(fn, args, msg); r.reload(); };
+  return html`<div>
+    <div class="card"><div class="row"><h3 class="grow">Medical background</h3>
+      <${Act} label="Edit" cls="sm" show=${doc} fields=${[{ k: 'allergies', label: 'Allergies', t: 'area', wide: true }, { k: 'medical_history', label: 'Medical history', t: 'area', wide: true }, { k: 'current_medication', label: 'Current medication', t: 'area', wide: true }]}
+        init=${med} onSave=${v => call('save_medical', { p_patient: id, p_allergies: v.allergies, p_history: v.medical_history, p_medication: v.current_medication }, 'Saved.')} /></div>
+      ${Block('Allergies', med.allergies)}${Block('Medical history', med.medical_history)}${Block('Current medication', med.current_medication)}
+      ${!d.medical ? html`<div class="muted">Nothing recorded.</div>` : ''}</div>
+
+    <div class="card"><div class="row"><h3 class="grow">Diagnostic orders</h3>
+      <${Act} label="+ Order test" cls="sm" show=${doc} fields=${[{ k: 'service', label: 'Test', t: 'lk', lk: 'diag_services', req: true }, { k: 'question', label: 'Clinical question', t: 'area', wide: true }]}
+        onSave=${v => call('order_diagnostic', { p_patient: id, p_service: v.service, p_question: v.question }, 'Ordered.')} /></div>
+      <${Table} cols=${[col('Order', 'order_no'), col('Test', 'service'), col('Ordered', 'ordered_at', null, { get: o => fdt(o.ordered_at) }), tagCol('Status', 'status')]} rows=${d.orders}
+        actions=${has('clinician', 'technician') ? o => [{ label: 'Open', fn: () => go('order/' + o.id) }] : null} /></div>
+
+    ${notesOk ? html`<div class="row" style="margin-bottom:8px"><h3 class="grow">Encounters and notes</h3>
+      <${Act} label="+ New encounter" cls="pri" wide=${true} show=${doc} fields=${encFields} onSave=${saveEnc(null)} /></div>
+    ${!(d.encounters || []).length ? html`<div class="card muted">No encounters yet.</div>` : ''}
+    ${(d.encounters || []).map(e => html`<div class="card" key=${e.id}>
+      <div class="row"><div class="grow"><b>${e.encounter_no}</b> <span class="muted">${fdt(e.started_at)} · ${e.clinician || ''}</span> ${tag(e.status)}</div>
+        <${Act} label="Edit" cls="sm" wide=${true} show=${doc && e.status === 'Open' && e.clinician_id === ME.id} fields=${encFields} init=${encInit(e)} onSave=${saveEnc(e)} />
+        <${Act} label="+ Note" cls="sm" fields=${[{ k: 'body', label: 'Note', t: 'area', wide: true, req: true }]}
+          onSave=${v => call('save_note', { p_id: null, p_encounter: e.id, p_body: v.body }, 'Draft note saved.')} /></div>
+      ${Object.keys(e.vitals || {}).length ? html`<div class="muted">${VITALS.filter(([k]) => e.vitals[k]).map(([k, l]) => `${l}: ${e.vitals[k]}`).join(' · ')}</div>` : ''}
+      ${ENC_TEXT.map(([k, l]) => Block(l, e[k]))}
+      ${(d.notes || []).filter(n => n.encounter_id === e.id).map(n => html`<div key=${n.id} style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px">
+        <div class="row"><div class="grow muted">${n.author || ''} · ${fdt(n.created_at)} ${n.signed_at ? '· signed ' + fdt(n.signed_at) : ''} ${n.amend_reason ? '· amendment: ' + n.amend_reason : ''}</div>${tag(n.status)}
+          <${Act} label="Edit draft" cls="sm" show=${n.status === 'Draft' && n.author_id === ME.id} init=${n} fields=${[{ k: 'body', label: 'Note', t: 'area', wide: true, req: true }]}
+            onSave=${v => call('save_note', { p_id: n.id, p_encounter: e.id, p_body: v.body }, 'Saved.')} />
+          ${n.status === 'Draft' && n.author_id === ME.id ? html`<button class="btn sm pri" onClick=${safe(async () => { if (confirm('Sign this note? It cannot be edited afterwards.')) await call('sign_note', { p_id: n.id }, 'Signed.'); })}>Sign</button>` : ''}
+          <${Act} label="Amend" cls="sm" show=${n.status === 'Signed'} init=${{ body: n.body }} fields=${[{ k: 'body', label: 'Corrected note', t: 'area', wide: true, req: true }, { k: 'reason', label: 'Reason for amendment', wide: true, req: true }]}
+            onSave=${v => call('amend_note', { p_id: n.id, p_body: v.body, p_reason: v.reason }, 'Amendment saved as a draft. Sign it to finish.')} /></div>
+        <div class="pre" style=${n.status === 'Superseded' ? 'text-decoration:line-through;opacity:.6' : ''}>${n.body}</div></div>`)}
+    </div>`)}` : ''}
+  </div>`;
+}
+
+// ------------------------------------------------ diagnostics
+function Diagnostics() {
+  const clinical = has('clinician', 'technician');
+  return html`<${List} name="diagnostics" load=${() => rpc('diagnostic_worklist')}
+    cols=${[col('Order', 'order_no'), col('Patient', 'patient'), col('Test', 'service'), col('Ordered', 'o', null, { get: r => fdt(r.ordered_at) }),
+      col('Performed', 'pf', null, { get: r => fdt(r.performed_at) }), col('Technician', 'technician'), col('Equipment', 'equipment'), tagCol('Status', 'status'), col('Billed', 'billed', 'bool')]}
+    toolbar=${reload => html`<${Act} label="+ Order test" cls="pri" show=${has('clinician')}
+      fields=${[{ k: 'patient', label: 'Patient', t: 'lk', lk: 'patients', req: true }, { k: 'service', label: 'Test', t: 'lk', lk: 'diag_services', req: true }, { k: 'question', label: 'Clinical question', t: 'area', wide: true }]}
+      onSave=${async v => { await rpc('order_diagnostic', { p_patient: v.patient, p_service: v.service, p_question: v.question }, 'Ordered.'); reload(); }} />`}
+    actions=${r => [
+      clinical && { label: 'Open', fn: () => go('order/' + r.id) },
+      can('cashier', 'accountant') && !r.billed && r.status !== 'Cancelled' && { label: 'Bill', fn: () => go(`newinvoice/${r.patient_id}/DiagnosticOrder/${r.id}/${r.service_id}`) }
+    ]} />`;
+}
+
+function OrderView({ arg }) {
+  const id = Number(arg);
+  const r = useLoad(() => rpc('diagnostic_detail', { p_order: id }), [id]);
+  const [ver, setVer] = useState(null);
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  const d = r.data, o = d.order, reports = d.reports || [], latest = reports[0];
+  const rep = reports.find(x => x.id === ver) || latest;
+  const sections = (d.template && d.template.sections) || [];
+  const fields = sections.map(s => ({ k: s.key, label: s.label, t: s.type === 'number' ? 'num' : 'area', wide: s.type !== 'number' }));
+  const newVersion = latest && ['Approved', 'Released'].includes(latest.status);
+  const call = async (fn, args, msg) => { await rpc(fn, args, msg); setVer(null); r.reload(); };
+  return html`<div>
+    <div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${d.service} · ${o.order_no}</h2>
+      <div class="muted">${d.patient.patient_no} ${d.patient.name} · born ${fdate(d.patient.dob)} · ordered ${fdt(o.ordered_at)} ${d.technician ? '· performed by ' + d.technician : ''}</div></div>${tag(o.status)}</div>
+      ${Block('Clinical question', o.clinical_question)}
+      <div class="row">
+        <${Act} label="Record test performed" cls="pri" show=${o.status === 'Ordered'} fields=${[{ k: 'equipment', label: 'Equipment used', t: 'lk', lk: 'equipment' }]}
+          onSave=${v => call('perform_diagnostic', { p_order: id, p_equipment: v.equipment }, 'Recorded.')} />
+        <${Act} label=${newVersion ? 'New report version' : latest ? 'Edit report' : 'Write report'} wide=${true} cls="pri" show=${!['Ordered', 'Cancelled'].includes(o.status) && fields.length > 0}
+          init=${latest ? latest.data : {}}
+          fields=${[...fields, ...(newVersion ? [{ k: '_reason', label: 'Reason for new version', req: true, wide: true }] : []), { k: '_submit', label: 'Submit to the specialist for approval', t: 'bool' }]}
+          onSave=${v => { const { _reason, _submit, ...data } = v; return call('save_report', { p_order: id, p_data: data, p_submit: _submit, p_reason: _reason || null }, 'Report saved.'); }} />
+        ${latest && latest.status === 'Submitted' && has('clinician') ? html`<button class="btn pri" onClick=${safe(async () => { if (confirm('Approve this report? It cannot be edited afterwards.')) await call('approve_report', { p_report: latest.id }, 'Approved.'); })}>Approve</button>` : ''}
+        ${latest && latest.status === 'Approved' && has('clinician') ? html`<button class="btn pri" onClick=${safe(async () => call('release_report', { p_report: latest.id }, 'Released.'))}>Release</button>` : ''}
+      </div></div>
+    ${rep ? html`<div>
+      ${reports.length > 1 ? html`<div class="row noprint" style="margin-bottom:8px">${reports.map(x => html`<button class=${'btn sm' + (x.id === rep.id ? ' pri' : '')} onClick=${() => setVer(x.id)}>Version ${x.version} · ${x.status}</button>`)}</div>` : ''}
+      <${Printable} title=${d.service + ' report'} sub=${`${o.order_no} · version ${rep.version} · ${rep.status}`}>
+        <p><b>${d.patient.name}</b> (${d.patient.patient_no}) · ${d.patient.gender || ''} · born ${fdate(d.patient.dob)}<br/>Test performed: ${fdt(o.performed_at)}</p>
+        ${(rep.sections || sections).map(s => Block(s.label, rep.data[s.key]))}
+        ${Block('Reason for this version', rep.change_reason)}
+        <p>Prepared by: ${rep.prepared_name || ''}<br/>${rep.approved_at ? `Approved by: ${rep.approved_name || ''} on ${fdt(rep.approved_at)}` : html`<b class="neg">NOT APPROVED - draft, do not issue</b>`}</p>
+      </${Printable}></div>` : html`<div class="card muted">No report yet.</div>`}
+  </div>`;
+}
+
+// ------------------------------------------------ neurotherapy packages
+function Therapy() {
+  const [hist, setHist] = useState(null);
+  return html`<div>
+    <${List} name="therapy_packages" load=${() => rpc('package_list')}
+      note="A package is billed when sold. The money becomes revenue one session at a time."
+      cols=${[col('Patient', 'patient'), col('Package', 'package'), col('Bought', 'purchased', 'num'), col('Done', 'delivered', 'num'), col('Left', 'remaining', 'num'),
+        col('Sold', 'sold_on', 'date'), col('Expires', 'expires_on', 'date'), tagCol('Payment', 'payment'), tagCol('Status', 'status')]}
+      toolbar=${reload => html`<${Act} label="+ Sell package" cls="pri" show=${can('cashier', 'accountant', 'receptionist', 'neurotherapist')}
+        fields=${[{ k: 'patient', label: 'Patient', t: 'lk', lk: 'patients', req: true }, { k: 'pack', label: 'Package', t: 'lk', lk: 'packages', req: true },
+          { k: 'payer', label: 'Insurer / company (if covering part)', t: 'lk', lk: 'payers' }, { k: 'share', label: 'Amount they cover', t: 'money' }, { k: 'obj', label: 'Treatment objectives', t: 'area', wide: true }]}
+        onSave=${async (v, key) => { await rpc('sell_package', { p_patient: v.patient, p_package: v.pack, p_objectives: v.obj, p_payer: v.payer, p_payer_amount: v.share || 0, p_key: key }, 'Package sold and invoiced.'); reload(); }} />`}
+      actions=${(r, reload) => [
+        has('neurotherapist') && r.status === 'Active' && { label: 'Record session', fn: () => setHist({ record: r, key: newKey(), reload }) },
+        has('neurotherapist', 'clinician') && { label: 'History', fn: async () => setHist({ row: r, list: await rpc('session_history', { p_package: r.id }) }) },
+        { label: 'Patient', fn: () => go('patient/' + r.patient_id) }]} />
+    ${hist && hist.record ? html`<${FormModal} title=${`Session ${hist.record.delivered + 1} of ${hist.record.purchased} · ${hist.record.patient}`} saveLabel="Record one session"
+        fields=${[{ k: 'notes', label: 'Session notes', t: 'area', wide: true }, { k: 'progress', label: 'Progress', t: 'area', wide: true }]}
+        onClose=${() => setHist(null)} onSave=${async (v, c) => { await rpc('record_session', { p_package: hist.record.id, p_key: hist.key, p_notes: c.notes, p_progress: c.progress }, 'Session recorded.'); hist.reload(); }} />` : ''}
+    ${hist && hist.list ? html`<${Modal} title=${'Sessions · ' + hist.row.patient} wide=${true} onClose=${() => setHist(null)}>
+        <${Table} cols=${[col('No.', 'session_no', 'num'), col('Date', 'session_date', 'date'), col('Therapist', 'therapist'), col('Notes', 'notes'), col('Progress', 'progress')]} rows=${hist.list} /></${Modal}>` : ''}
+  </div>`;
+}
+
+// ------------------------------------------------ counselling (restricted)
+function Counselling({ patient }) {
+  const id = patient.id;
+  const r = useLoad(() => rpc('counselling_history', { p_patient: id }), [id]);
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  const save = (row, amends) => async v => {
+    await rpc('save_counselling', { p_id: row ? row.id : null, p_patient: id, p_notes: v.notes, p_follow_up: v.follow_up_date, p_sign: v.sign, p_amends: amends || null }, 'Saved.'); r.reload();
+  };
+  const F = [{ k: 'notes', label: 'Confidential notes', t: 'area', wide: true, req: true }, { k: 'follow_up_date', label: 'Follow-up date', t: 'date' }, { k: 'sign', label: 'Sign (no further edits)', t: 'bool' }];
+  return html`<div>
+    <div class="row" style="margin-bottom:10px"><div class="grow muted">Visible to counsellors only. Every view is recorded.</div>
+      <${Act} label="+ New record" cls="pri" wide=${true} fields=${F} onSave=${save(null)} /></div>
+    ${!r.data.length ? html`<div class="card muted">No counselling records.</div>` : r.data.map(c => html`<div class="card" key=${c.id}>
+      <div class="row"><div class="grow muted">${fdate(c.session_date)} · ${c.counsellor || ''} ${c.follow_up_date ? '· follow-up ' + fdate(c.follow_up_date) : ''} ${c.amends_id ? '· amendment' : ''}</div>${tag(c.status)}
+        <${Act} label="Edit draft" cls="sm" wide=${true} show=${c.mine && c.status === 'Draft'} init=${{ notes: c.notes, follow_up_date: c.follow_up_date || '' }} fields=${F} onSave=${save(c)} />
+        <${Act} label="Amend" cls="sm" wide=${true} show=${c.status === 'Signed'} init=${{ notes: c.notes }} fields=${F} onSave=${save(null, c.id)} /></div>
+      <div class="pre">${c.notes}</div></div>`)}
+  </div>`;
+}
+function CounsellingPage({ arg }) {
+  const { L, ready } = useLookups(['patients']);
+  if (!ready) return html`<div class="spin">Loading…</div>`;
+  const p = (L.patients || []).find(o => String(o.id) === String(arg));
+  return html`<div><div class="card" style="max-width:520px"><label class="f">Patient
+    <${LookupSelect} k="patients" value=${p ? p.id : null} onChange=${v => v && go('counselling/' + v)} /></label></div>
+    ${p ? html`<${Counselling} key=${p.id} patient=${p.row} />` : ''}</div>`;
+}
+
+/* =====================================================================
+   6.  Billing, payments, M-Pesa, insurance claims, approvals
+   ===================================================================== */
+const DOC_SELECT = '*,patient:patients(patient_no,first_name,last_name)';
+const patientText = p => p ? p.patient_no + ' ' + fname(p) : '';
+
+function NewInvoice({ rest }) {
+  const [pid, srcType, srcId, svc] = rest || [];
+  const [patient, setPatient] = useState(pid ? Number(pid) : null);
+  const [payer, setPayer] = useState(null); const [share, setShare] = useState(''); const [remarks, setRemarks] = useState('');
+  const [rows, setRows] = useState([{ _k: 'first', service_id: svc ? Number(svc) : '', qty: 1, source_type: srcType || null, source_id: srcId ? Number(srcId) : null }]);
+  const [busy, setBusy] = useState(false); const [key] = useState(newKey);
+  const { L, ready } = useLookups(['patients', 'services', 'payers']);
+  if (!ready) return html`<div class="spin">Loading…</div>`;
+  const senior = can('accountant');
+  const cols = [{ k: 'service_id', label: 'Service', t: 'select', w: 220, opts: (L.services || []).map(o => [o.id, o.label]) }, { k: 'description', label: 'Description (optional)', w: 160 },
+    { k: 'qty', label: 'Qty', t: 'num', w: 70 },
+    ...(senior ? [{ k: 'unit_price', label: 'Price (blank = price list)', t: 'money', w: 120 }, { k: 'discount_amt', label: 'Discount', t: 'money', w: 100 }] : [])];
+  const save = safe(async () => {
+    if (!patient) return toast('Choose the patient.', 'err');
+    const lines = rows.filter(x => x.service_id).map(x => ({ service_id: Number(x.service_id), description: x.description || null, qty: Number(x.qty || 1),
+      unit_price: x.unit_price === '' || x.unit_price === undefined ? null : Number(x.unit_price), discount_amt: Number(x.discount_amt || 0),
+      source_type: x.source_type || 'Manual', source_id: x.source_id || null }));
+    setBusy(true);
+    try {
+      const id = await rpc('create_invoice', { p_patient: patient, p_lines: lines, p_payer: payer, p_payer_amount: Number(share || 0), p_remarks: remarks || null, p_key: key }, 'Invoice posted.');
+      go('invoice/' + id);
+    } finally { setBusy(false); }
+  });
+  return html`<div class="card"><div class="grid">
+      <label class="f">Patient *<${LookupSelect} k="patients" value=${patient} onChange=${setPatient} /></label>
+      <label class="f">Insurer / company (if covering part)<${LookupSelect} k="payers" value=${payer} onChange=${setPayer} /></label>
+      ${payer ? html`<label class="f">Amount they cover *<input type="number" step="0.01" value=${share} onInput=${e => setShare(e.target.value)} /></label>` : ''}
+      <label class="f wide">Remarks<input value=${remarks} onInput=${e => setRemarks(e.target.value)} /></label></div>
+    <${LinesEditor} cols=${cols} rows=${rows} setRows=${setRows} blank=${{ service_id: '', qty: 1 }} />
+    <div class="row" style="margin-top:12px"><span class="grow muted">Prices and tax come from the price list. Therapy packages are sold from the Neurotherapy screen.</span>
+      <button class="btn pri" disabled=${busy} onClick=${save}>${busy ? 'Saving…' : 'Post invoice'}</button></div></div>`;
+}
+
+const receiptFields = (withPatient) => [
+  ...(withPatient ? [{ k: 'patient', label: 'Patient', t: 'lk', lk: 'patients', req: true }] : []),
+  { k: 'amount', label: 'Amount received', t: 'money', req: true }, { k: 'method', label: 'Paid by', t: 'lk', lk: 'payment_methods', req: true },
+  { k: 'ref', label: 'Reference (M-Pesa code, cheque no.)' }, { k: 'payer_name', label: 'Payer name' }];
+const takePayment = (patient, v, key) => rpc('create_receipt', { p_patient: patient, p_amount: v.amount, p_method: v.method, p_ref: v.ref, p_payer_name: v.payer_name, p_key: key }, 'Payment received.');
+
+const voidBtn = (fn, id, reload, what) => ({ label: 'Void', bad: true, fn: async () => {
+  const why = ask(`Reason for voiding this ${what}?`); if (!why) return; await rpc(fn, { p_id: id, p_reason: why }, 'Voided.'); reload(); } });
+
+function Invoices() {
+  return html`<${List} name="invoices" load=${() => q(sb.from('v_invoice_balances').select('*').order('invoice_id', { ascending: false }).limit(3000))}
+    cols=${[col('Invoice', 'invoice_no'), col('Date', 'invoice_date', 'date'), col('Patient', 'p', null, { get: r => r.patient_no + ' ' + r.patient_name }),
+      col('Total', 'total', 'money'), col('Insurer share', 'payer_amount', 'money'), col('Patient owes', 'balance', 'money'), tagCol('Status', 'status')]}
+    toolbar=${() => can('cashier', 'accountant') ? html`<button class="btn pri" onClick=${() => go('newinvoice')}>+ New invoice</button>` : ''}
+    foot=${rows => html`<tr><td colspan="3">Total (excluding void)</td><td class="n">${money(sumBy(rows.filter(x => x.status !== 'void'), 'total'))}</td><td></td><td class="n">${money(sumBy(rows, 'balance'))}</td><td></td><td></td></tr>`}
+    actions=${r => [{ label: 'Open', fn: () => go('invoice/' + r.invoice_id) }]} />`;
+}
+
+function InvoiceView({ arg }) {
+  const id = Number(arg);
+  const r = useLoad(async () => {
+    const [h, lines, allocs, claims, notes] = await Promise.all([
+      q(sb.from('v_invoice_balances').select('*').eq('invoice_id', id)),
+      q(sb.from('invoice_lines').select('*').eq('invoice_id', id).order('id')),
+      q(sb.from('receipt_allocations').select('amount,receipt:receipts(receipt_no,receipt_date,ref_no,status)').eq('invoice_id', id)),
+      q(sb.from('claims').select('claim_no,claimed,status').eq('invoice_id', id)),
+      q(sb.from('credit_notes').select('*').eq('invoice_id', id))]);
+    return { h: h[0], lines, allocs, claim: claims[0], notes };
+  }, [id]);
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  const { h, lines, allocs, claim, notes } = r.data;
+  if (!h) return html`<div class="card">Invoice not found.</div>`;
+  const amt = l => Math.round(l.qty * l.unit_price * 100) / 100 - Number(l.discount_amt) + Number(l.tax_amt);
+  return html`<div>
+    <div class="row noprint" style="margin-bottom:10px">
+      <${Act} label="Receive payment" cls="pri" show=${can('cashier', 'accountant') && h.status === 'posted' && h.balance > 0} fields=${receiptFields(false)} init=${{ amount: h.balance }}
+        onSave=${async (v, key) => { await takePayment(h.patient_id, v, key); r.reload(); }} />
+      <${Act} label="Request credit note" show=${can('cashier', 'accountant') && h.status === 'posted'}
+        fields=${[{ k: 'amount', label: 'Amount to credit', t: 'money', req: true }, { k: 'reason', label: 'Reason', wide: true, req: true }]}
+        onSave=${v => rpc('request_approval', { p_kind: 'CreditNote', p_payload: { invoice_id: id, amount: v.amount }, p_reason: v.reason }, 'Sent for approval.')} />
+      ${can('accountant') && h.status === 'posted' ? html`<button class="btn bad" onClick=${safe(async () => { const why = ask('Reason for voiding this invoice?'); if (!why) return; await rpc('void_invoice', { p_id: id, p_reason: why }, 'Voided.'); r.reload(); })}>Void</button>` : ''}
+      <button class="btn" onClick=${() => go('patient/' + h.patient_id)}>Open patient</button></div>
+    <${Printable} title=${'INVOICE ' + h.invoice_no + (h.status === 'void' ? ' (VOID)' : '')} sub=${'Date ' + fdate(h.invoice_date) + ' · due ' + fdate(h.due_date)}>
+      <p><b>${h.patient_name}</b> · ${h.patient_no}</p>
+      <${Table} cols=${[col('Description', 'description'), col('Qty', 'qty', 'num'), col('Price', 'unit_price', 'money'), col('Discount', 'discount_amt', 'money'), col('Tax', 'tax_amt', 'money'), col('Amount ' + cur(), 'a', 'money', { get: amt })]}
+        rows=${lines} foot=${html`<tr><td colspan="5">Total</td><td class="n">${money(h.total)}</td></tr>`} />
+      ${h.payer_amount > 0 ? html`<p>Covered by insurer / company: <b>${money(h.payer_amount)}</b> ${claim ? html`(claim ${claim.claim_no}, ${claim.status})` : ''}</p>` : ''}
+      ${notes.map(n => html`<p>Credit note ${n.note_no}: ${money(n.amount)} - ${n.reason}</p>`)}
+      ${allocs.filter(a => a.receipt?.status === 'posted').map(a => html`<p class="muted">Paid ${money(a.amount)} by receipt ${a.receipt.receipt_no} on ${fdate(a.receipt.receipt_date)}</p>`)}
+      <p>Balance due from patient: <b>${cur()} ${money(h.balance)}</b></p>
+      ${SET.PaymentInstructions ? html`<p class="muted">${SET.PaymentInstructions}</p>` : ''}
+    </${Printable}></div>`;
+}
+
+function ReceiptView({ row, onClose }) {
+  return html`<${Modal} title=${'Receipt ' + row.receipt_no} onClose=${onClose}>
+    <${Printable} title=${'RECEIPT ' + row.receipt_no + (row.status === 'void' ? ' (VOID)' : '')} sub=${fdate(row.receipt_date)}>
+      <p>Received from <b>${row.patient ? patientText(row.patient) : row.payer?.name || ''}</b>${row.payer_name ? ' (paid by ' + row.payer_name + ')' : ''}</p>
+      <p style="font-size:22px"><b>${cur()} ${money(row.amount)}</b></p>
+      <p>${row.method?.name || ''} ${row.ref_no ? '· ref ' + row.ref_no : ''}</p>
+      <p class="muted">This is not a KRA eTIMS fiscal receipt.</p>
+    </${Printable}></${Modal}>`;
+}
+function Receipts() {
+  const [view, setView] = useState(null);
+  return html`<div><${List} name="receipts" load=${() => q(sb.from('receipts').select(DOC_SELECT + ',payer:payers(name),method:payment_methods(name)').order('id', { ascending: false }).limit(3000))}
+    cols=${[col('Receipt', 'receipt_no'), col('Date', 'receipt_date', 'date'), col('From', 'f', null, { get: r => r.patient ? patientText(r.patient) : r.payer?.name }),
+      col('Method', 'm', null, { get: r => r.method?.name }), col('Reference', 'ref_no'), col('Amount', 'amount', 'money'), tagCol('Status', 'status')]}
+    toolbar=${reload => html`<${Act} label="+ Receive payment" cls="pri" show=${can('cashier', 'accountant')} fields=${receiptFields(true)}
+      onSave=${async (v, key) => { await takePayment(v.patient, v, key); reload(); }} />`}
+    actions=${(r, reload) => [{ label: 'Print', fn: () => setView(r) }, can('accountant') && r.status === 'posted' && voidBtn('void_receipt', r.id, reload, 'receipt')]} />
+    ${view ? html`<${ReceiptView} row=${view} onClose=${() => setView(null)} />` : ''}</div>`;
+}
+
+function PatientBilling({ patient }) {
+  const id = patient.id;
+  const r = useLoad(async () => {
+    const [st, bal, inv] = await Promise.all([rpc('patient_statement', { p_patient: id }),
+      q(sb.from('v_patient_balances').select('*').eq('patient_id', id)),
+      q(sb.from('v_invoice_balances').select('*').eq('patient_id', id).order('invoice_id', { ascending: false }))]);
+    return { st, bal: bal[0] || { owed: 0, credit: 0 }, inv };
+  }, [id]);
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  const { st, bal, inv } = r.data;
+  const biller = can('cashier', 'accountant');
+  return html`<div>
+    <div class="kpis">${Kpi('Owes', money(bal.owed))}${Kpi('Unused payments', money(bal.credit))}</div>
+    <div class="row noprint" style="margin-bottom:10px">
+      ${biller ? html`<button class="btn pri" onClick=${() => go('newinvoice/' + id)}>+ New invoice</button>` : ''}
+      <${Act} label="Receive payment" show=${biller} fields=${receiptFields(false)} onSave=${async (v, key) => { await takePayment(id, v, key); r.reload(); }} />
+      <${Act} label="Request refund" show=${biller && bal.credit > 0} init=${{ amount: bal.credit }}
+        fields=${[{ k: 'amount', label: 'Amount to refund', t: 'money', req: true }, { k: 'method', label: 'Refund by', t: 'lk', lk: 'payment_methods', req: true }, { k: 'ref', label: 'Reference' }, { k: 'reason', label: 'Reason', req: true, wide: true }]}
+        onSave=${v => rpc('request_approval', { p_kind: 'Refund', p_payload: { patient_id: id, amount: v.amount, method_id: v.method, ref: v.ref }, p_reason: v.reason }, 'Sent for approval.')} />
+    </div>
+    <h3>Invoices</h3>
+    <${Table} cols=${[col('Invoice', 'invoice_no'), col('Date', 'invoice_date', 'date'), col('Total', 'total', 'money'), col('Owed', 'balance', 'money'), tagCol('Status', 'status')]} rows=${inv}
+      actions=${x => [{ label: 'Open', fn: () => go('invoice/' + x.invoice_id) }]} />
+    <${Printable} title="Patient statement" sub=${patient.patient_no + ' · ' + fname(patient)}>
+      <${Table} cols=${[col('Date', 'txn_date', 'date'), col('Type', 'txn_type'), col('Document', 'doc_no'), col('Charge', 'debit', 'money'), col('Payment', 'credit', 'money'), col('Balance', 'balance', 'money')]} rows=${st} />
+    </${Printable}></div>`;
+}
+
+// ------------------------------------------------ M-Pesa statement import
+function mpesaRows(text) {
+  const data = parseCSV(text);
+  const norm = s => String(s).toLowerCase().replace(/[^a-z]/g, '');
+  const hi = data.findIndex(r => r.some(c => ['receiptno', 'transid'].includes(norm(c))));
+  if (hi < 0) throw new Error('This does not look like an M-Pesa statement: no "Receipt No." column.');
+  const head = data[hi].map(norm);
+  const at = (...names) => head.findIndex(h => names.includes(h));
+  const ix = { id: at('receiptno', 'transid'), time: at('completiontime', 'transtime'), details: at('details'), paid: at('paidin', 'amount', 'transamount'), acc: at('acno', 'accountno', 'billrefnumber'), who: at('otherpartyinfo', 'customername') };
+  if (ix.paid < 0) throw new Error('No "Paid In" column found.');
+  const time = s => { s = String(s || '').trim(); let m = s.match(/^(\d\d)[-/](\d\d)[-/](\d{4}) (\d\d:\d\d(:\d\d)?)/); if (m) return ts(`${m[3]}-${m[2]}-${m[1]}`, m[4]);
+    m = s.match(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d(:\d\d)?)/); return m ? ts(m[1], m[2]) : null; };
+  return data.slice(hi + 1).map(r => ({ trans_id: r[ix.id], trans_time: time(r[ix.time]), details: r[ix.details] || null, bill_ref: ix.acc >= 0 ? r[ix.acc] : null,
+    payer_name: ix.who >= 0 ? r[ix.who] : null, paid_in: Number(String(r[ix.paid] || '0').replace(/,/g, '')) || 0 }));
+}
+function Mpesa() {
+  const file = useRef(null);
+  return html`<${List} name="mpesa" load=${() => q(sb.from('mpesa_imports').select('*').order('id', { ascending: false }).limit(3000))}
+    note="Upload the statement CSV from the M-Pesa organisation portal. A payment is receipted automatically only when the account number is exactly a patient number; match the rest by hand."
+    cols=${[col('Code', 'trans_id'), col('Time', 't', null, { get: r => fdt(r.trans_time) }), col('Account no.', 'bill_ref'), col('From', 'payer_name'), col('Paid in', 'paid_in', 'money'), tagCol('Status', 'status'), col('Details', 'details')]}
+    toolbar=${reload => html`<input type="file" accept=".csv,text/csv" ref=${file} style="display:none" onChange=${safe(async e => {
+        const f = e.target.files[0]; if (!f) return; const rows = mpesaRows(await f.text()); e.target.value = '';
+        const x = await rpc('import_mpesa', { p_rows: rows }); toast(`${x.imported} new, ${x.duplicates} already imported, ${x.receipted} receipted, ${x.unmatched} to match.`); reload(); })} />
+      <button class="btn pri" onClick=${() => file.current.click()}>⬆ Upload statement</button>`}
+    actions=${(r, reload) => ['Unmatched', 'Pending'].includes(r.status) ? [
+      { label: 'Match', fn: async () => {
+        const no = ask('Patient number for this payment (e.g. CES-PAT-000001)'); if (!no) return;
+        const p = (await q(sb.from('patients').select('id,first_name,last_name').eq('patient_no', no.toUpperCase())))[0];
+        if (!p) return toast('No patient with that number.', 'err');
+        if (!confirm(`Receipt ${money(r.paid_in)} to ${fname(p)}?`)) return;
+        await rpc('match_mpesa', { p_mpesa: r.id, p_patient: p.id }, 'Receipted.'); reload(); } },
+      { label: 'Ignore', bad: true, fn: async () => { if (confirm('Ignore this payment?')) { await rpc('ignore_mpesa', { p_mpesa: r.id }); reload(); } } }] : []} />`;
+}
+
+// ------------------------------------------------ insurance / corporate claims
+function Remittance({ onClose }) {
+  const [payer, setPayer] = useState(null); const [method, setMethod] = useState(null); const [ref, setRef] = useState(''); const [pay, setPay] = useState({}); const [busy, setBusy] = useState(false);
+  const r = useLoad(() => payer ? q(sb.from('v_claims').select('*').eq('payer_id', payer).in('status', ['Submitted', 'Approved', 'Partly approved']).gt('outstanding', 0).order('id')) : [], [payer]);
+  const total = Object.values(pay).reduce((s, v) => s + Number(v || 0), 0);
+  const save = safe(async () => {
+    const lines = Object.entries(pay).filter(([, v]) => Number(v) > 0).map(([k, v]) => ({ claim_id: Number(k), amount: Number(v) }));
+    if (!method || !lines.length) return toast('Choose the method and enter at least one amount.', 'err');
+    setBusy(true);
+    try { await rpc('record_remittance', { p_payer: payer, p_method: method, p_ref: ref, p_lines: lines }, 'Remittance recorded.'); onClose(); } finally { setBusy(false); }
+  });
+  return html`<${Modal} title="Insurer / company remittance" wide=${true} onClose=${onClose}
+      foot=${html`<span class="grow">Total ${money(total)}</span><button class="btn" onClick=${onClose}>Cancel</button><button class="btn pri" disabled=${busy} onClick=${save}>Record</button>`}>
+    <div class="grid"><label class="f">From *<${LookupSelect} k="payers" value=${payer} onChange=${v => { setPayer(v); setPay({}); }} /></label>
+      <label class="f">Received by *<${LookupSelect} k="payment_methods" value=${method} onChange=${setMethod} /></label>
+      <label class="f">Remittance reference *<input value=${ref} onInput=${e => setRef(e.target.value)} /></label></div>
+    <${Table} empty="No open claims for this payer." rows=${r.data || []} cols=${[col('Claim', 'claim_no'), col('Patient', 'patient'), col('Invoice', 'invoice_no'), col('Outstanding', 'outstanding', 'money'),
+      { label: 'Paid now', k: 'x', render: c => html`<td style="min-width:120px"><input type="number" step="0.01" value=${pay[c.id] || ''} onInput=${e => setPay(s => ({ ...s, [c.id]: e.target.value }))} /></td>` }]} />
+  </${Modal}>`;
+}
+function Claims() {
+  const [remit, setRemit] = useState(null);
+  const [dlg, setDlg] = useState(null);
+  const ageing = useLoad(() => q(sb.from('v_claim_ageing').select('*').order('payer')));
+  const acc = can('accountant');
+  return html`<div>
+    ${ageing.data && ageing.data.length ? html`<h3>Outstanding by age (days)</h3><div style="margin-bottom:16px"><${Table} rows=${ageing.data}
+      cols=${[col('Payer', 'payer'), col('0-30', 'd0_30', 'money'), col('31-60', 'd31_60', 'money'), col('61-90', 'd61_90', 'money'), col('Over 90', 'over_90', 'money'), col('Total', 'total', 'money')]} /></div>` : ''}
+    <${List} name="claims" load=${() => q(sb.from('v_claims').select('*').order('id', { ascending: false }).limit(3000))}
+      cols=${[col('Claim', 'claim_no'), col('Payer', 'payer'), col('Patient', 'patient'), col('Invoice', 'invoice_no'), col('Claimed', 'claimed', 'money'), col('Approved', 'approved', 'money'),
+        col('Paid', 'paid', 'money'), col('Outstanding', 'outstanding', 'money'), col('Days', 'age_days', 'num'), tagCol('Status', 'status'), col('Response', 'response_note')]}
+      toolbar=${reload => acc ? html`<button class="btn pri" onClick=${() => setRemit({ reload })}>Record remittance</button>` : ''}
+      actions=${(c, reload) => [
+        can('accountant', 'cashier') && ['Draft', 'Rejected', 'Partly approved'].includes(c.status) && { label: 'Submit', fn: () => setDlg({ title: 'Submit ' + c.claim_no, reload,
+          fields: [{ k: 'preauth', label: 'Pre-authorisation reference' }, { k: 'note', label: 'Note', wide: true }],
+          run: v => rpc('claim_submit', { p_claim: c.id, p_preauth: v.preauth, p_note: v.note }, 'Submitted.') }) },
+        acc && c.status === 'Submitted' && { label: 'Response', fn: () => setDlg({ title: 'Payer response · ' + c.claim_no, reload,
+          fields: [{ k: 'approved', label: 'Amount approved (0 = rejected)', t: 'money', req: true }, { k: 'note', label: 'Reason / note', wide: true }],
+          run: v => rpc('claim_respond', { p_claim: c.id, p_approved: v.approved, p_note: v.note }, 'Saved.') }) },
+        acc && ['Rejected', 'Partly approved'].includes(c.status) && c.outstanding > 0 && { label: 'Bill patient', fn: () => setDlg({ title: 'Move to patient · ' + c.claim_no, reload,
+          fields: [{ k: 'amount', label: 'Amount', t: 'money', req: true, def: c.outstanding }, { k: 'reason', label: 'Reason', req: true, wide: true }],
+          run: v => rpc('claim_to_patient', { p_claim: c.id, p_amount: v.amount, p_reason: v.reason }, 'Moved to the patient account.') }) },
+        can('accountant', 'cashier') && ['Rejected', 'Partly approved'].includes(c.status) && c.outstanding > 0 && { label: 'Write off', bad: true, fn: () => setDlg({ title: 'Request write-off · ' + c.claim_no, reload,
+          fields: [{ k: 'amount', label: 'Amount', t: 'money', req: true, def: c.outstanding }, { k: 'reason', label: 'Reason', req: true, wide: true }],
+          run: v => rpc('request_approval', { p_kind: 'WriteOff', p_payload: { claim_id: c.id, amount: v.amount }, p_reason: v.reason }, 'Sent for approval.') }) }
+      ]} />
+    ${dlg ? html`<${FormModal} title=${dlg.title} fields=${dlg.fields} onClose=${() => setDlg(null)} onSave=${async (v, c) => { await dlg.run(c); dlg.reload(); ageing.reload(); }} />` : ''}
+    ${remit ? html`<${Remittance} onClose=${() => { remit.reload(); ageing.reload(); setRemit(null); }} />` : ''}
+  </div>`;
+}
+
+function Approvals() {
+  const { L } = useLookups(['providers']);
+  const who = id => (L.providers || []).find(o => o.id === id)?.label || '';
+  const decide = async (r, yes, reload) => {
+    const note = yes ? (confirm(`Approve?\n\n${r.summary}\nAmount: ${money(r.amount)}`) ? '' : null) : ask('Why is this rejected?');
+    if (note === null) return;
+    await rpc('decide_approval', { p_id: r.id, p_approve: yes, p_note: note }, yes ? 'Approved.' : 'Rejected.'); reload();
+  };
+  return html`<${List} name="approvals" load=${() => q(sb.from('approvals').select('*').order('id', { ascending: false }).limit(1000))}
+    note="Credit notes, refunds, write-offs, manual journals and stock corrections need a second person."
+    cols=${[col('Asked', 'a', null, { get: r => fdt(r.requested_at) }), col('By', 'b', null, { get: r => who(r.requested_by) }), col('Type', 'kind'), col('Request', 'summary'), col('Amount', 'amount', 'money'),
+      tagCol('Status', 'status'), col('Decided by', 'd', null, { get: r => who(r.decided_by) }), col('Note', 'decision_note')]}
+    actions=${(r, reload) => r.status === 'Pending' && can('accountant', 'management') ? [{ label: 'Approve', fn: () => decide(r, true, reload) }, { label: 'Reject', bad: true, fn: () => decide(r, false, reload) }] : []} />`;
+}
+
+/* =====================================================================
+   7.  Suppliers, stock, procurement, payables, accounting, HR, assets
+   ===================================================================== */
+const reasonBtn = (label, ask1, run, bad) => ({ label, bad, fn: async () => { const why = ask(ask1); if (why) await run(why); } });
+const confirmBtn = (label, msg, run) => ({ label, fn: async () => { if (confirm(msg)) await run(); } });
+
+const SUPPLIER_FIELDS = [
+  { k: 'code', label: 'Code', req: true }, { k: 'name', label: 'Name', req: true }, { k: 'contact_person', label: 'Contact person' }, { k: 'phone', label: 'Phone' },
+  { k: 'email', label: 'Email', list: false }, { k: 'address', label: 'Address', list: false }, { k: 'kra_pin', label: 'KRA PIN' },
+  { k: 'payment_terms_days', label: 'Payment terms (days)', t: 'num', def: 30, req: true }, { k: 'bank_name', label: 'Bank', list: false }, { k: 'bank_account_no', label: 'Bank account', list: false },
+  { k: 'mpesa_no', label: 'M-Pesa number', list: false }, { k: 'default_expense_account_id', label: 'Default expense account', t: 'lk', lk: 'expense_accounts', list: false },
+  { k: 'is_active', label: 'Active', t: 'bool', def: true }, { k: 'remarks', label: 'Remarks', list: false }];
+const Suppliers = () => html`<${DataScreen} title="supplier" table="suppliers" fields=${SUPPLIER_FIELDS} write=${['accountant', 'procurement']} importCsv="code" />`;
+const Items = () => html`<${DataScreen} title="item" table="items" write=${['accountant', 'procurement']} fields=${[
+  { k: 'code', label: 'Code', req: true }, { k: 'name', label: 'Name', req: true }, { k: 'category_id', label: 'Category', t: 'lk', lk: 'item_categories', req: true },
+  { k: 'uom', label: 'Unit', def: 'Each' }, { k: 'is_stocked', label: 'Kept in stock', t: 'bool', def: true }, { k: 'track_expiry', label: 'Track batch and expiry', t: 'bool' },
+  { k: 'reorder_level', label: 'Reorder level', t: 'num', def: 0, req: true }, { k: 'standard_cost', label: 'Standard cost', t: 'money', def: 0, req: true }, { k: 'is_active', label: 'Active', t: 'bool', def: true }]} />`;
+
+// ------------------------------------------------ stock
+const ITEM = { k: 'item', label: 'Item', t: 'lk', lk: 'items', req: true };
+const STORE = { k: 'store', label: 'Store', t: 'lk', lk: 'stores', req: true };
+function Stock() {
+  const [tab, setTab] = useState('hand');
+  const keeper = can('stores', 'accountant');
+  return html`<div>
+    <${Tabs} list=${[['hand', 'On hand'], ['expiry', 'Expiring'], ['moves', 'Movements']]} on=${tab} set=${setTab} />
+    ${tab === 'hand' ? html`<${List} key="hand" name="stock" load=${() => q(sb.from('v_stock_on_hand').select('*').order('name'))}
+      cols=${[col('Code', 'code'), col('Item', 'name'), col('Category', 'category'), col('On hand', 'qty_on_hand', 'num'), col('Unit', 'uom'), col('Average cost', 'avg_cost', 'money'),
+        col('Value', 'stock_value', 'money'), col('Reorder at', 'reorder_level', 'num'), col('Low', 'below_reorder', 'bool')]}
+      foot=${rows => html`<tr><td colspan="6">Total value</td><td class="n">${money(sumBy(rows, 'stock_value'))}</td><td></td><td></td></tr>`}
+      toolbar=${reload => keeper ? html`
+        <${Act} label="Issue" cls="pri" fields=${[ITEM, STORE, { k: 'qty', label: 'Quantity', t: 'num', req: true }, { k: 'dept', label: 'To department', t: 'lk', lk: 'departments' }, { k: 'service', label: 'For service', t: 'lk', lk: 'services' }, { k: 'remarks', label: 'Remarks', wide: true }]}
+          onSave=${async v => { await rpc('issue_stock', { p_item: v.item, p_store: v.store, p_qty: v.qty, p_dept: v.dept, p_service: v.service, p_remarks: v.remarks }, 'Issued.'); reload(); }} />
+        <${Act} label="Transfer" fields=${[ITEM, { k: 'from', label: 'From store', t: 'lk', lk: 'stores', req: true }, { k: 'to', label: 'To store', t: 'lk', lk: 'stores', req: true }, { k: 'qty', label: 'Quantity', t: 'num', req: true }]}
+          onSave=${async v => { await rpc('transfer_stock', { p_item: v.item, p_from: v.from, p_to: v.to, p_qty: v.qty }, 'Transferred.'); reload(); }} />
+        <${Act} label="Stock count" fields=${[ITEM, STORE, { k: 'counted', label: 'Quantity counted', t: 'num', req: true }, { k: 'batch', label: 'Batch (if tracked)' }, { k: 'expiry', label: 'Expiry (if tracked)', t: 'date' }, { k: 'reason', label: 'Reason for difference', req: true, wide: true }]}
+          onSave=${v => rpc('request_approval', { p_kind: 'StockAdjust', p_payload: { item_id: v.item, store_id: v.store, counted: v.counted, batch_no: v.batch, expiry_date: v.expiry }, p_reason: v.reason }, 'Sent for approval.')} />
+        <${Act} label="Opening stock" show=${can('accountant')} fields=${[ITEM, STORE, { k: 'qty', label: 'Quantity', t: 'num', req: true }, { k: 'cost', label: 'Unit cost', t: 'money', req: true }, { k: 'batch', label: 'Batch' }, { k: 'expiry', label: 'Expiry', t: 'date' }]}
+          onSave=${async v => { await rpc('record_opening_stock', { p_item: v.item, p_store: v.store, p_qty: v.qty, p_unit_cost: v.cost, p_batch: v.batch, p_expiry: v.expiry }, 'Recorded.'); reload(); }} />` : ''} />` : ''}
+    ${tab === 'expiry' ? html`<${List} key="exp" name="expiring" load=${() => q(sb.from('v_expiring').select('*').order('expiry_date'))} note="Batches expiring within 90 days (negative days = already expired)."
+      cols=${[col('Code', 'code'), col('Item', 'name'), col('Store', 'store'), col('Batch', 'batch_no'), col('Expiry', 'expiry_date', 'date'), col('Qty', 'qty', 'num'), col('Days left', 'days_left', 'num')]} />` : ''}
+    ${tab === 'moves' ? html`<${List} key="mv" name="movements" load=${() => q(sb.from('stock_movements').select('*,item:items(code,name),store:stores(name)').order('id', { ascending: false }).limit(2000))}
+      cols=${[col('Date', 'move_date', 'date'), col('Type', 'move_type'), col('Item', 'i', null, { get: r => r.item?.name }), col('Store', 's', null, { get: r => r.store?.name }),
+        col('Qty', 'qty', 'num'), col('Unit cost', 'unit_cost', 'money'), col('Batch', 'batch_no'), col('Remarks', 'remarks')]} />` : ''}
+  </div>`;
+}
+
+// ------------------------------------------------ procurement
+function Requisitions() {
+  return html`<${List} name="requisitions" load=${() => q(sb.from('requisitions').select('*,dept:departments(name)').order('id', { ascending: false }))}
+    note="Flow: requisition → approval → purchase order → goods received → supplier invoice → payment."
+    cols=${[col('No.', 'req_no'), col('Date', 'req_date', 'date'), col('Department', 'd', null, { get: r => r.dept?.name }), col('Needed', 'description'), col('Estimate', 'estimated', 'money'), tagCol('Status', 'status')]}
+    toolbar=${reload => html`<${Act} label="+ New requisition" cls="pri" show=${can('procurement', 'stores', 'accountant', 'management')}
+      fields=${[{ k: 'description', label: 'What is needed', t: 'area', wide: true, req: true }, { k: 'estimated', label: 'Estimated cost', t: 'money', req: true }, { k: 'dept', label: 'Department', t: 'lk', lk: 'departments' }]}
+      onSave=${async v => { await rpc('create_requisition', { p_description: v.description, p_estimated: v.estimated, p_dept: v.dept }, 'Submitted.'); reload(); }} />`}
+    actions=${(r, reload) => r.status === 'Pending' && can('management', 'accountant') ? [
+      confirmBtn('Approve', 'Approve this requisition?', async () => { await rpc('decide_requisition', { p_id: r.id, p_approve: true }, 'Approved.'); reload(); }),
+      { label: 'Reject', bad: true, fn: async () => { if (confirm('Reject?')) { await rpc('decide_requisition', { p_id: r.id, p_approve: false }, 'Rejected.'); reload(); } } }] : []} />`;
+}
+function NewPO({ onClose }) {
+  const [supplier, setSupplier] = useState(null); const [req, setReq] = useState(''); const [rows, setRows] = useState([{ _k: 'a' }]); const [busy, setBusy] = useState(false);
+  const reqs = useLoad(() => q(sb.from('requisitions').select('id,req_no,description').eq('status', 'Approved')));
+  const { L } = useLookups(['items']);
+  const save = safe(async () => {
+    const lines = rows.filter(x => x.item_id && x.qty).map(x => ({ item_id: Number(x.item_id), qty: Number(x.qty), unit_cost: Number(x.unit_cost || 0) }));
+    if (!supplier || !req) return toast('Choose the supplier and the approved requisition.', 'err');
+    setBusy(true);
+    try { await rpc('create_po', { p_supplier: supplier, p_requisition: Number(req), p_lines: lines }, 'Purchase order created.'); onClose(); } finally { setBusy(false); }
+  });
+  return html`<${Modal} title="New purchase order" wide=${true} onClose=${onClose} foot=${html`<button class="btn" onClick=${onClose}>Cancel</button><button class="btn pri" disabled=${busy} onClick=${save}>Create</button>`}>
+    <div class="grid"><label class="f">Supplier *<${LookupSelect} k="suppliers" value=${supplier} onChange=${setSupplier} /></label>
+      <label class="f">Approved requisition *<select value=${req} onChange=${e => setReq(e.target.value)}><option value="">— select —</option>${(reqs.data || []).map(x => html`<option value=${x.id}>${x.req_no} · ${x.description}</option>`)}</select></label></div>
+    <${LinesEditor} rows=${rows} setRows=${setRows} cols=${[{ k: 'item_id', label: 'Item', t: 'select', w: 260, opts: (L.items || []).map(o => [o.id, o.label]) }, { k: 'qty', label: 'Quantity', t: 'num' }, { k: 'unit_cost', label: 'Unit cost', t: 'money' }]} />
+  </${Modal}>`;
+}
+function FromPO({ po, mode, onClose }) {      // mode: 'grn' or 'bill'
+  const [rows, setRows] = useState(null); const [store, setStore] = useState(null); const [ref, setRef] = useState(''); const [date, setDate] = useState(nairobiToday()); const [busy, setBusy] = useState(false);
+  const r = useLoad(async () => {
+    const d = await q(sb.from('po_lines').select('*,item:items(name,track_expiry)').eq('po_id', po.id).order('id'));
+    setRows(d.map(l => ({ ...l, take: mode === 'grn' ? l.qty - l.qty_received : l.qty_received - l.qty_billed }))); return d;
+  });
+  if (!rows) return html`<${Modal} title="Loading" onClose=${onClose}><${Loading} r=${r} /></${Modal}>`;
+  const set = (i, k, v) => setRows(rs => rs.map((x, j) => j === i ? { ...x, [k]: v } : x));
+  const save = safe(async () => {
+    const use = rows.filter(x => Number(x.take) > 0);
+    if (!use.length) return toast('Nothing to record.', 'err');
+    if (mode === 'grn' && !store) return toast('Choose the store.', 'err');
+    setBusy(true);
+    try {
+      if (mode === 'grn') await rpc('receive_goods', { p_po: po.id, p_store: store, p_delivery_note: ref || null, p_lines: use.map(x => ({ po_line_id: x.id, qty: Number(x.take), batch_no: x.batch_no || null, expiry_date: x.expiry_date || null })) }, 'Goods received.');
+      else await rpc('create_bill', { p_supplier: po.supplier_id, p_bill_date: date, p_supplier_inv: ref, p_po: po.id, p_lines: use.map(x => ({ po_line_id: x.id, description: x.item?.name, qty: Number(x.take), unit_cost: Number(x.unit_cost) })) }, 'Draft bill created. A second person approves it under Bills.');
+      onClose();
+    } finally { setBusy(false); }
+  });
+  return html`<${Modal} title=${(mode === 'grn' ? 'Receive goods · ' : 'Supplier invoice · ') + po.po_no} wide=${true} onClose=${onClose}
+      foot=${html`<button class="btn" onClick=${onClose}>Cancel</button><button class="btn pri" disabled=${busy} onClick=${save}>Save</button>`}>
+    <div class="grid">${mode === 'grn' ? html`<label class="f">Into store *<${LookupSelect} k="stores" value=${store} onChange=${setStore} /></label>` : html`<label class="f">Invoice date<input type="date" value=${date} onInput=${e => setDate(e.target.value)} /></label>`}
+      <label class="f">${mode === 'grn' ? 'Delivery note no.' : "Supplier's invoice no. *"}<input value=${ref} onInput=${e => setRef(e.target.value)} /></label></div>
+    <div class="tw" style="margin-top:10px"><table class="lines"><thead><tr><th>Item</th><th>Ordered</th><th>Received</th><th>Billed</th><th>${mode === 'grn' ? 'Receiving now' : 'Billing now'}</th>${mode === 'grn' ? html`<th>Batch</th><th>Expiry</th>` : ''}</tr></thead>
+      <tbody>${rows.map((x, i) => html`<tr><td>${x.item?.name}${x.item?.track_expiry ? ' *' : ''}</td><td class="n">${num0(x.qty)}</td><td class="n">${num0(x.qty_received)}</td><td class="n">${num0(x.qty_billed)}</td>
+        <td><input type="number" value=${x.take} onInput=${e => set(i, 'take', e.target.value)} /></td>
+        ${mode === 'grn' ? html`<td><input value=${x.batch_no || ''} onInput=${e => set(i, 'batch_no', e.target.value)} /></td><td><input type="date" value=${x.expiry_date || ''} onInput=${e => set(i, 'expiry_date', e.target.value)} /></td>` : ''}</tr>`)}</tbody></table></div>
+    ${mode === 'grn' ? html`<p class="muted">* batch number and expiry date are required.</p>` : ''}
+  </${Modal}>`;
+}
+function Orders() {
+  const [dlg, setDlg] = useState(null);
+  return html`<div><${List} name="purchase_orders" load=${() => q(sb.from('purchase_orders').select('*,supplier:suppliers(name),po_lines(qty,unit_cost,qty_received,qty_billed)').order('id', { ascending: false }))}
+    cols=${[col('PO', 'po_no'), col('Date', 'po_date', 'date'), col('Supplier', 's', null, { get: r => r.supplier?.name }), col('Value', 'v', 'money', { get: r => r.po_lines.reduce((s, l) => s + l.qty * l.unit_cost, 0) }), tagCol('Status', 'status')]}
+    toolbar=${reload => can('procurement', 'accountant') ? html`<button class="btn pri" onClick=${() => setDlg({ kind: 'new', reload })}>+ New order</button>` : ''}
+    actions=${(r, reload) => [
+      r.status === 'Open' && can('stores', 'accountant') && { label: 'Receive goods', fn: () => setDlg({ kind: 'grn', po: r, reload }) },
+      can('accountant') && r.po_lines.some(l => Number(l.qty_received) > Number(l.qty_billed)) && { label: 'Supplier invoice', fn: () => setDlg({ kind: 'bill', po: r, reload }) }]} />
+    ${dlg && dlg.kind === 'new' ? html`<${NewPO} onClose=${() => { dlg.reload(); setDlg(null); }} />` : ''}
+    ${dlg && dlg.po ? html`<${FromPO} po=${dlg.po} mode=${dlg.kind} onClose=${() => { dlg.reload(); setDlg(null); }} />` : ''}</div>`;
+}
+
+// ------------------------------------------------ payables
+function Bills() {
+  const [tab, setTab] = useState('bills');
+  const acc = can('accountant');
+  return html`<div>
+    <${Tabs} list=${[['bills', 'Bills'], ['payments', 'Payments made']]} on=${tab} set=${setTab} />
+    ${tab === 'bills' ? html`<${List} key="b" name="bills" load=${() => q(sb.from('v_bills').select('*').order('id', { ascending: false }))}
+      cols=${[col('Bill', 'bill_no'), col('Supplier', 'supplier'), col("Supplier's no.", 'supplier_inv_no'), col('Date', 'bill_date', 'date'), col('Due', 'due_date', 'date'), col('Total', 'total', 'money'),
+        col('Balance', 'balance', 'money'), col('Days overdue', 'o', 'num', { get: r => r.balance > 0 ? r.days_overdue : 0 }), tagCol('Status', 'status')]}
+      foot=${rows => html`<tr><td colspan="6">Unpaid</td><td class="n">${money(sumBy(rows, 'balance'))}</td><td></td><td></td><td></td></tr>`}
+      toolbar=${reload => html`<${Act} label="+ Bill without order" cls="pri" show=${acc} wide=${true}
+        fields=${[{ k: 'supplier', label: 'Supplier', t: 'lk', lk: 'suppliers', req: true }, { k: 'no', label: "Supplier's invoice no.", req: true }, { k: 'date', label: 'Invoice date', t: 'date', def: nairobiToday(), req: true },
+          { k: 'account', label: 'Expense account', t: 'lk', lk: 'expense_accounts', req: true }, { k: 'description', label: 'Description', req: true }, { k: 'amount', label: 'Amount', t: 'money', req: true }, { k: 'dept', label: 'Department', t: 'lk', lk: 'departments' }]}
+        onSave=${async v => { await rpc('create_bill', { p_supplier: v.supplier, p_bill_date: v.date, p_supplier_inv: v.no, p_lines: [{ account_id: v.account, description: v.description, qty: 1, unit_cost: v.amount, dept_id: v.dept }] }, 'Draft bill created.'); reload(); }} />`}
+      actions=${(r, reload) => [
+        r.status === 'draft' && can('management', 'accountant') && confirmBtn('Approve', `Approve ${r.bill_no} for ${money(r.total)}?`, async () => { await rpc('approve_bill', { p_id: r.id }, 'Approved and posted.'); reload(); }),
+        acc && r.status === 'posted' && r.balance > 0 && { label: 'Pay', fn: async () => {
+          const methods = await getLookup('payment_methods');
+          const n = prompt('Payment method:\n' + methods.map((m, i) => `${i + 1}. ${m.label}`).join('\n') + '\n\nEnter the number'); const m = methods[Number(n) - 1]; if (!m) return;
+          const amt = prompt('Amount to pay', r.balance); if (!amt) return;
+          const ref = prompt('Payment reference') || null;
+          await rpc('pay_bill', { p_bill: r.id, p_amount: Number(amt), p_method: m.id, p_ref: ref }, 'Payment recorded.'); reload(); } },
+        acc && r.status !== 'void' && reasonBtn('Void', 'Reason for voiding this bill?', async why => { await rpc('void_bill', { p_id: r.id, p_reason: why }, 'Voided.'); reload(); }, true)]} />` : ''}
+    ${tab === 'payments' ? html`<${List} key="p" name="supplier_payments" load=${() => q(sb.from('supplier_payments').select('*,supplier:suppliers(name)').order('id', { ascending: false }))}
+      cols=${[col('No.', 'pay_no'), col('Date', 'pay_date', 'date'), col('Supplier', 's', null, { get: r => r.supplier?.name }), col('Reference', 'ref_no'), col('Amount', 'amount', 'money'), tagCol('Status', 'status')]}
+      actions=${(r, reload) => acc && r.status === 'posted' ? [reasonBtn('Void', 'Reason for voiding this payment?', async why => { await rpc('void_supplier_payment', { p_id: r.id, p_reason: why }, 'Voided.'); reload(); }, true)] : []} />` : ''}
+  </div>`;
+}
+
+// ------------------------------------------------ reports
+const yearStart = () => nairobiToday().slice(0, 4) + '-01-01';
+const REPORTS = [['tb', 'Trial balance'], ['is', 'Profit and loss'], ['bs', 'Balance sheet'], ['cf', 'Cash flow'], ['gl', 'General ledger'], ['rev', 'Revenue by service'], ['col', 'Daily collections'], ['bud', 'Budget vs actual']];
+function Reports() {
+  const [rep, setRep] = useState('is'); const [from, setFrom] = useState(yearStart()); const [to, setTo] = useState(nairobiToday()); const [acct, setAcct] = useState(null); const [dept, setDept] = useState(null);
+  const finance = can('accountant', 'management');
+  const r = useLoad(async () => {
+    if (rep === 'tb') {
+      const d = await rpc('trial_balance', { p_asof: to });
+      const rows = d.filter(x => Number(x.net)).map(x => ({ ...x, dr: x.net > 0 ? Number(x.net) : 0, cr: x.net < 0 ? -x.net : 0 }));
+      return { rows, cols: [col('Code', 'code'), col('Account', 'name'), col('Debit', 'dr', 'money'), col('Credit', 'cr', 'money')], foot: html`<tr><td colspan="2">Totals</td><td class="n">${money(sumBy(rows, 'dr'))}</td><td class="n">${money(sumBy(rows, 'cr'))}</td></tr>` };
+    }
+    if (rep === 'is') {
+      const rows = await rpc('income_statement', { p_from: from, p_to: to, p_dept: dept });
+      const net = rows.reduce((s, x) => s + (x.section.startsWith('1') ? 1 : -1) * Number(x.amount), 0);
+      return { rows, cols: [col('Section', 's', null, { get: x => x.section.slice(2) }), col('Code', 'code'), col('Account', 'name'), col('Amount', 'amount', 'money')], foot: html`<tr><td colspan="3">Net profit (loss)</td><td class="n">${money(net)}</td></tr>` };
+    }
+    if (rep === 'bs') {
+      const rows = await rpc('balance_sheet', { p_asof: to });
+      const totals = {}; rows.forEach(x => totals[x.type] = (totals[x.type] || 0) + Number(x.amount));
+      return { rows, cols: [col('Type', 'type'), col('Code', 'code'), col('Account', 'name'), col('Amount', 'amount', 'money')], foot: Object.entries(totals).map(([k, v]) => html`<tr><td colspan="3">Total ${k}</td><td class="n">${money(v)}</td></tr>`) };
+    }
+    if (rep === 'cf') {
+      const rows = await rpc('cash_flow', { p_from: from, p_to: to });
+      return { rows, cols: [col('Source', 'source'), col('Money in', 'money_in', 'money'), col('Money out', 'money_out', 'money')], foot: html`<tr><td>Net movement ${money(sumBy(rows, 'money_in') - sumBy(rows, 'money_out'))}</td><td class="n">${money(sumBy(rows, 'money_in'))}</td><td class="n">${money(sumBy(rows, 'money_out'))}</td></tr>` };
+    }
+    if (rep === 'gl') {
+      const rows = acct ? await rpc('general_ledger', { p_account: acct, p_from: from, p_to: to }) : [];
+      return { rows, cols: [col('Date', 'journal_date', 'date'), col('Journal', 'journal_no'), col('Source', 'source_type'), col('Memo', 'memo'), col('Debit', 'debit', 'money'), col('Credit', 'credit', 'money'), col('Balance', 'balance', 'money')] };
+    }
+    if (rep === 'rev') {
+      const rows = await rpc('revenue_by_service', { p_from: from, p_to: to, p_dept: dept });
+      return { rows, cols: [col('Service', 'service'), col('Category', 'category'), col('Quantity', 'qty', 'num'), col('Patients', 'patients', 'num'), col('Net revenue', 'net_revenue', 'money')], foot: html`<tr><td colspan="4">Total</td><td class="n">${money(sumBy(rows, 'net_revenue'))}</td></tr>` };
+    }
+    if (rep === 'col') {
+      const rows = await q(sb.from('v_daily_collections').select('*').gte('receipt_date', from).lte('receipt_date', to).order('receipt_date'));
+      return { rows, cols: [col('Date', 'receipt_date', 'date'), col('Method', 'method'), col('Receipts', 'receipts', 'num'), col('Total', 'total', 'money')], foot: html`<tr><td colspan="3">Total</td><td class="n">${money(sumBy(rows, 'total'))}</td></tr>` };
+    }
+    const [b, periods, lines, accounts] = await Promise.all([q(sb.from('budgets').select('*')), getLookup('periods'), rpc('income_statement', { p_from: from, p_to: to, p_dept: dept }), getLookup('all_accounts')]);
+    const inRange = new Set(periods.filter(p => p.row.start_date >= from.slice(0, 8) + '01' && p.row.start_date <= to).map(p => p.id));
+    const bud = {}; b.filter(x => inRange.has(x.period_id) && (!dept || x.dept_id === dept)).forEach(x => bud[x.account_id] = (bud[x.account_id] || 0) + Number(x.amount));
+    const act = Object.fromEntries(lines.map(x => [x.code, Number(x.amount)]));
+    const rows = accounts.filter(a => bud[a.id] !== undefined).map(a => ({ code: a.row.code, name: a.row.name, budget: bud[a.id], actual: act[a.row.code] || 0, diff: bud[a.id] - (act[a.row.code] || 0) }));
+    return { rows, cols: [col('Code', 'code'), col('Account', 'name'), col('Budget', 'budget', 'money'), col('Actual', 'actual', 'money'), col('Budget less actual', 'diff', 'money')] };
+  }, [rep, from, to, acct, dept]);
+  if (!finance) return html`<div class="card">Reports are for accountants and management.</div>`;
+  const title = REPORTS.find(x => x[0] === rep)[1];
+  return html`<div>
+    <${Tabs} list=${REPORTS} on=${rep} set=${setRep} />
+    <div class="row noprint" style="margin-bottom:10px">
+      ${['tb', 'bs'].includes(rep) ? '' : html`<label class="f">From<input type="date" value=${from} onInput=${e => e.target.value && setFrom(e.target.value)} /></label>`}
+      <label class="f">${['tb', 'bs'].includes(rep) ? 'As at' : 'To'}<input type="date" value=${to} onInput=${e => e.target.value && setTo(e.target.value)} /></label>
+      ${['is', 'rev', 'bud'].includes(rep) ? html`<label class="f">Department<${LookupSelect} k="departments" value=${dept} onChange=${setDept} blank="All" /></label>` : ''}
+      ${rep === 'gl' ? html`<label class="f" style="min-width:280px">Account<${LookupSelect} k="accounts" value=${acct} onChange=${setAcct} /></label>` : ''}
+    </div>
+    ${r.loading || !r.data ? html`<${Loading} r=${r} />` : html`<${Printable} title=${title} sub=${['tb', 'bs'].includes(rep) ? 'As at ' + to : from + ' to ' + to} right=${csvButton(rep, r.data.rows, r.data.cols)}>
+      <${Table} rows=${r.data.rows} cols=${r.data.cols} foot=${r.data.foot} /></${Printable}>`}
+  </div>`;
+}
+
+// ------------------------------------------------ journals, cash, accounts, periods, controls
+function ManualJournal({ onClose }) {
+  const [memo, setMemo] = useState(''); const [date, setDate] = useState(nairobiToday()); const [rows, setRows] = useState([{ _k: 'a' }, { _k: 'b' }]); const [busy, setBusy] = useState(false);
+  const { L } = useLookups(['accounts', 'departments']);
+  const dr = sumBy(rows, 'debit'), cr = sumBy(rows, 'credit');
+  const save = safe(async () => {
+    if (!memo.trim()) return toast('Say what this journal is for.', 'err');
+    if (Math.abs(dr - cr) > 0.001 || !dr) return toast('Debits must equal credits.', 'err');
+    const lines = rows.filter(x => x.account_id).map(x => ({ account_id: Number(x.account_id), debit: Number(x.debit || 0), credit: Number(x.credit || 0), dept_id: x.dept_id ? Number(x.dept_id) : null }));
+    setBusy(true);
+    try { await rpc('request_approval', { p_kind: 'Journal', p_payload: { memo, date, lines }, p_reason: memo }, 'Sent for approval. It posts when a second person approves.'); onClose(); } finally { setBusy(false); }
+  });
+  return html`<${Modal} title="Manual journal" wide=${true} onClose=${onClose}
+      foot=${html`<span class=${'grow ' + (Math.abs(dr - cr) < 0.001 ? 'pos' : 'neg')}>Debit ${money(dr)} · Credit ${money(cr)}</span><button class="btn" onClick=${onClose}>Cancel</button><button class="btn pri" disabled=${busy} onClick=${save}>Send for approval</button>`}>
+    <div class="grid"><label class="f">Date<input type="date" value=${date} onInput=${e => setDate(e.target.value)} /></label><label class="f wide">Memo *<input value=${memo} onInput=${e => setMemo(e.target.value)} /></label></div>
+    <${LinesEditor} rows=${rows} setRows=${setRows} cols=${[{ k: 'account_id', label: 'Account', t: 'select', w: 280, opts: (L.accounts || []).map(o => [o.id, o.label]) }, { k: 'debit', label: 'Debit', t: 'money' }, { k: 'credit', label: 'Credit', t: 'money' },
+      { k: 'dept_id', label: 'Department', t: 'select', opts: (L.departments || []).map(o => [o.id, o.label]) }]} />
+  </${Modal}>`;
+}
+function Journals() {
+  const [dlg, setDlg] = useState(null); const [view, setView] = useState(null);
+  const { L } = useLookups(['all_accounts']);
+  const acc = id => (L.all_accounts || []).find(o => o.id === id)?.label || id;
+  return html`<div><${List} name="journals" load=${() => q(sb.from('journals').select('*,journal_lines(account_id,debit,credit,memo)').order('id', { ascending: false }).limit(1000))}
+    note="Posted journals are never edited or deleted. Corrections are reversals or new journals."
+    cols=${[col('Journal', 'journal_no'), col('Date', 'journal_date', 'date'), col('Source', 'source_type'), col('Memo', 'memo'), col('Amount', 'a', 'money', { get: r => sumBy(r.journal_lines, 'debit') }), col('Reversed', 'is_reversed', 'bool')]}
+    toolbar=${reload => can('accountant') ? html`<button class="btn pri" onClick=${() => setDlg({ reload })}>+ Manual journal</button>` : ''}
+    actions=${r => [{ label: 'Lines', fn: () => setView(r) }]} />
+    ${dlg ? html`<${ManualJournal} onClose=${() => { dlg.reload(); setDlg(null); }} />` : ''}
+    ${view ? html`<${Modal} title=${view.journal_no + ' · ' + (view.memo || '')} wide=${true} onClose=${() => setView(null)}>
+      <${Table} rows=${view.journal_lines} cols=${[col('Account', 'a', null, { get: l => acc(l.account_id) }), col('Debit', 'debit', 'money'), col('Credit', 'credit', 'money'), col('Memo', 'memo')]} /></${Modal}>` : ''}</div>`;
+}
+const Cash = () => html`<${List} name="cash" load=${() => q(sb.from('cash_transactions').select('*').order('id', { ascending: false }))}
+  note="Money that does not go through an invoice or a supplier bill: petty cash, bank charges, transfers, other income."
+  cols=${[col('No.', 'txn_no'), col('Date', 'txn_date', 'date'), col('Type', 'txn_type'), col('Party', 'party_name'), col('Reference', 'ref_no'), col('Memo', 'memo'), col('Amount', 'amount', 'money'), tagCol('Status', 'status')]}
+  toolbar=${reload => html`<${Act} label="+ Record" cls="pri" show=${can('accountant')}
+    fields=${[{ k: 'type', label: 'Type', t: 'select', opts: ['Payment', 'Receipt'], req: true, def: 'Payment' }, { k: 'bank', label: 'Bank / cash account', t: 'lk', lk: 'bank_accounts', req: true }, { k: 'offset', label: 'Other account', t: 'lk', lk: 'accounts', req: true },
+      { k: 'amount', label: 'Amount', t: 'money', req: true }, { k: 'party', label: 'Paid to / received from' }, { k: 'ref', label: 'Reference' }, { k: 'memo', label: 'Memo', wide: true }]}
+    onSave=${async v => { await rpc('create_cash_txn', { p_type: v.type, p_bank: v.bank, p_offset: v.offset, p_amount: v.amount, p_party: v.party, p_ref: v.ref, p_memo: v.memo }, 'Recorded.'); reload(); }} />`} />`;
+const Accounts = () => html`<${DataScreen} title="account" table="accounts" order="code" desc=${false} write=${['accountant']} fields=${[
+  { k: 'code', label: 'Code', req: true }, { k: 'name', label: 'Name', req: true }, { k: 'type_id', label: 'Type', t: 'lk', lk: 'account_types', req: true }, { k: 'parent_id', label: 'Under', t: 'lk', lk: 'all_accounts' },
+  { k: 'is_header', label: 'Heading only', t: 'bool' }, { k: 'is_control', label: 'Control account', t: 'bool' }, { k: 'is_bank_cash', label: 'Bank / cash', t: 'bool' }, { k: 'is_active', label: 'Active', t: 'bool', def: true }, { k: 'remarks', label: 'Remarks', list: false }]} />`;
+const Budgets = () => html`<${DataScreen} title="budget line" table="budgets" write=${['accountant']} fields=${[
+  { k: 'period_id', label: 'Month', t: 'lk', lk: 'periods', req: true }, { k: 'account_id', label: 'Account', t: 'lk', lk: 'accounts', req: true }, { k: 'dept_id', label: 'Department', t: 'lk', lk: 'departments' }, { k: 'amount', label: 'Amount', t: 'money', req: true }]} />`;
+function Periods() {
+  const years = useLoad(() => q(sb.from('fiscal_years').select('*').order('start_date')));
+  return html`<div>
+    <h3>Financial years</h3>
+    <div style="margin-bottom:16px"><${Table} rows=${years.data || []} cols=${[col('Year', 'name'), col('From', 'start_date', 'date'), col('To', 'end_date', 'date'), col('Closed', 'is_closed', 'bool')]}
+      actions=${can('management') ? y => [!y.is_closed && confirmBtn('Close year', `Close ${y.name}? Profit moves to retained earnings.`, async () => { await rpc('close_fiscal_year', { p_id: y.id }, 'Year closed.'); years.reload(); })] : null} /></div>
+    <h3>Months</h3>
+    <${List} name="periods" load=${() => q(sb.from('fiscal_periods').select('*').order('start_date'))}
+      note="Nothing can be posted into a closed month."
+      cols=${[col('Month', 'name'), col('From', 'start_date', 'date'), col('To', 'end_date', 'date'), col('Closed', 'is_closed', 'bool')]}
+      actions=${(p, reload) => [
+        !p.is_closed && can('accountant', 'management') && confirmBtn('Close', `Close ${p.name}?`, async () => { await rpc('close_period', { p_id: p.id }, 'Closed.'); reload(); }),
+        p.is_closed && can('management') && reasonBtn('Reopen', 'Why reopen this month?', async why => { await rpc('reopen_period', { p_id: p.id, p_reason: why }, 'Reopened.'); reload(); })]} />
+  </div>`;
+}
+function Controls() {
+  const r = useLoad(() => rpc('control_checks'));
+  if (!r.data) return html`<${Loading} r=${r} />`;
+  return html`<${Printable} title="Reconciliation checks" sub=${nairobiToday()}><${Table} rows=${r.data} cols=${[col('Check', 'check'), col('Ledger', 'ledger', 'money'), col('Records', 'records', 'money'),
+    { label: 'Result', k: 'r', render: x => html`<td>${Math.abs(x.ledger - x.records) < 1 ? html`<span class="tag ok">Agrees</span>` : html`<span class="tag bad">Differs by ${money(x.ledger - x.records)}</span>`}</td>` }]} /></${Printable}>`;
+}
+
+// ------------------------------------------------ HR and payroll
+const Staff = () => html`<${DataScreen} title="staff member" table="staff" write=${['hr', 'accountant']} importCsv="staff_no" fields=${[
+  { k: 'staff_no', label: 'Staff no.', req: true }, { k: 'first_name', label: 'First name', req: true }, { k: 'last_name', label: 'Last name', req: true }, { k: 'job_title', label: 'Job title' },
+  { k: 'department_id', label: 'Department', t: 'lk', lk: 'departments' }, { k: 'phone', label: 'Phone' }, { k: 'email', label: 'Email', list: false },
+  { k: 'id_number', label: 'ID no.', list: false }, { k: 'kra_pin', label: 'KRA PIN', list: false }, { k: 'nssf_no', label: 'NSSF no.', list: false }, { k: 'sha_no', label: 'SHA no.', list: false },
+  { k: 'contract_type', label: 'Contract', t: 'select', opts: ['Permanent', 'Contract', 'Locum', 'Intern'], list: false }, { k: 'hire_date', label: 'Hired', t: 'date', list: false }, { k: 'contract_end', label: 'Contract ends', t: 'date' },
+  { k: 'basic_salary', label: 'Basic salary', t: 'money', def: 0, req: true }, { k: 'allowances', label: 'Allowances', t: 'money', def: 0, req: true }, { k: 'other_deductions', label: 'Other deductions', t: 'money', def: 0, req: true },
+  { k: 'bank_name', label: 'Bank', list: false }, { k: 'bank_account_no', label: 'Bank account', list: false }, { k: 'is_active', label: 'Active', t: 'bool', def: true }]} />`;
+const Leave = () => html`<${DataScreen} title="leave record" table="leave_records" write=${['hr']} fields=${[
+  { k: 'staff_id', label: 'Staff', t: 'lk', lk: 'staff', req: true }, { k: 'leave_type', label: 'Type', t: 'select', opts: ['Annual', 'Sick', 'Maternity', 'Paternity', 'Compassionate', 'Study', 'Unpaid'], req: true, def: 'Annual' },
+  { k: 'from_date', label: 'From', t: 'date', req: true }, { k: 'to_date', label: 'To', t: 'date', req: true }, { k: 'status', label: 'Status', t: 'select', opts: ['Requested', 'Approved', 'Declined'], req: true, def: 'Requested' }, { k: 'remarks', label: 'Remarks' }]} />`;
+function Payroll() {
+  const [view, setView] = useState(null);
+  const open = async run => setView({ run, rows: await q(sb.from('v_payslips').select('*').eq('run_id', run.id).order('staff_no')) });
+  const PCOLS = [col('Staff no.', 'staff_no'), col('Name', 'staff_name'), col('Gross', 'gross_pay', 'money'), col('NSSF', 'nssf_employee', 'money'), col('SHIF', 'shif', 'money'), col('Housing', 'housing_employee', 'money'),
+    col('PAYE', 'paye', 'money'), col('Other', 'other_deductions', 'money'), col('Net pay', 'net_pay', 'money')];
+  return html`<div><${List} name="payroll" load=${() => q(sb.from('payroll_runs').select('*,period:fiscal_periods(name),payslips(net_pay,gross_pay)').order('id', { ascending: false }))}
+    note="Statutory rates come from Setup > Statutory rates. Have your accountant confirm them before the first run and after every Finance Act."
+    cols=${[col('Month', 'm', null, { get: r => r.period?.name }), col('Prepared', 'run_date', 'date'), col('Staff', 'n', 'num', { get: r => r.payslips.length }), col('Gross', 'g', 'money', { get: r => sumBy(r.payslips, 'gross_pay') }), col('Net', 't', 'money', { get: r => sumBy(r.payslips, 'net_pay') }), tagCol('Status', 'status')]}
+    toolbar=${reload => html`<${Act} label="+ Prepare payroll" cls="pri" show=${can('accountant', 'hr')} fields=${[{ k: 'period', label: 'Month', t: 'lk', lk: 'open_periods', req: true }]}
+      onSave=${async v => { await rpc('create_payroll_run', { p_period: v.period }, 'Draft prepared. A second person approves it.'); reload(); }} />`}
+    actions=${(r, reload) => [{ label: 'Payslips', fn: () => open(r) },
+      r.status === 'draft' && can('management', 'accountant') && confirmBtn('Approve', 'Approve and post this payroll?', async () => { await rpc('post_payroll_run', { p_run: r.id }, 'Payroll posted.'); reload(); }),
+      r.status !== 'void' && can('accountant') && reasonBtn('Void', 'Reason for voiding this payroll?', async why => { await rpc('void_payroll_run', { p_run: r.id, p_reason: why }, 'Voided.'); reload(); }, true)]} />
+    ${view ? html`<${Modal} title=${'Payslips · ' + (view.run.period?.name || '')} wide=${true} onClose=${() => setView(null)}>
+      <${Printable} title="Payroll" sub=${view.run.period?.name + (view.run.status !== 'posted' ? ' (' + view.run.status.toUpperCase() + ')' : '')} right=${csvButton('payroll', view.rows, PCOLS)}>
+        <${Table} rows=${view.rows} cols=${PCOLS} /></${Printable}></${Modal}>` : ''}</div>`;
+}
+
+// ------------------------------------------------ equipment and fixed assets
+function Equipment() {
+  const [tab, setTab] = useState('list');
+  return html`<div><${Tabs} list=${[['list', 'Equipment'], ['events', 'Maintenance, calibration, downtime']]} on=${tab} set=${setTab} />
+    ${tab === 'list' ? html`<${DataScreen} key="e" title="equipment" table="equipment" write=${['technician']} fields=${[
+      { k: 'code', label: 'Code', req: true }, { k: 'name', label: 'Name', req: true }, { k: 'manufacturer', label: 'Manufacturer' }, { k: 'model', label: 'Model' }, { k: 'serial_no', label: 'Serial no.' },
+      { k: 'department_id', label: 'Department', t: 'lk', lk: 'departments' }, { k: 'location', label: 'Location' }, { k: 'warranty_until', label: 'Warranty until', t: 'date', list: false },
+      { k: 'maintenance_due', label: 'Maintenance due', t: 'date' }, { k: 'calibration_due', label: 'Calibration due', t: 'date' }, { k: 'status', label: 'Status', t: 'select', opts: ['In service', 'Out of service', 'Retired'], def: 'In service', req: true }]} />` : ''}
+    ${tab === 'events' ? html`<${DataScreen} key="ev" title="event" table="equipment_events" write=${['technician']} fields=${[
+      { k: 'equipment_id', label: 'Equipment', t: 'lk', lk: 'equipment', req: true }, { k: 'event_type', label: 'Type', t: 'select', opts: ['Maintenance', 'Repair', 'Calibration', 'Downtime'], req: true, def: 'Maintenance' },
+      { k: 'start_date', label: 'From', t: 'date', req: true, def: nairobiToday() }, { k: 'end_date', label: 'To', t: 'date' }, { k: 'provider', label: 'Done by' }, { k: 'cost', label: 'Cost', t: 'money', def: 0, req: true }, { k: 'notes', label: 'Notes' }]} />` : ''}
+  </div>`;
+}
+function Assets() {
+  const [tab, setTab] = useState('reg');
+  const acc = can('accountant');
+  return html`<div><${Tabs} list=${[['reg', 'Register'], ['add', 'Asset records']]} on=${tab} set=${setTab} />
+    ${tab === 'reg' ? html`<${List} key="r" name="asset_register" load=${() => q(sb.from('v_asset_register').select('*').order('asset_tag'))}
+      cols=${[col('Tag', 'asset_tag'), col('Name', 'name'), col('Category', 'category'), col('Bought', 'purchase_date', 'date'), col('Cost', 'cost', 'money'), col('Depreciation', 'accumulated_depreciation', 'money'), col('Book value', 'net_book_value', 'money'), tagCol('Status', 'status')]}
+      note="Depreciation is straight line, one month at a time. Record the purchase itself as a bill or payment against the asset cost account."
+      toolbar=${reload => html`<${Act} label="Run depreciation" cls="pri" show=${acc} fields=${[{ k: 'period', label: 'Month', t: 'lk', lk: 'open_periods', req: true }]}
+        onSave=${async v => { const n = await rpc('run_depreciation', { p_period: v.period }); toast(n + ' asset(s) depreciated.'); reload(); }} />`}
+      actions=${(a, reload) => acc && a.status === 'Active' ? [{ label: 'Dispose', bad: true, fn: async () => {
+        const reason = ask('Reason for disposal?'); if (!reason) return;
+        const amount = Number(prompt('Sale proceeds (0 if scrapped)', '0') || 0);
+        let method = null;
+        if (amount > 0) { const ms = await getLookup('payment_methods'); const n = prompt('Received by:\n' + ms.map((m, i) => `${i + 1}. ${m.label}`).join('\n')); method = ms[Number(n) - 1]?.id; if (!method) return; }
+        await rpc('dispose_asset', { p_asset: a.asset_id, p_proceeds: amount, p_method: method, p_reason: reason }, 'Disposed.'); reload(); } }] : []} />` : ''}
+    ${tab === 'add' ? html`<${DataScreen} key="a" title="asset" table="fixed_assets" write=${['accountant']} fields=${[
+      { k: 'asset_tag', label: 'Tag', req: true }, { k: 'name', label: 'Name', req: true }, { k: 'category_id', label: 'Category', t: 'lk', lk: 'asset_categories', req: true }, { k: 'serial_no', label: 'Serial no.' },
+      { k: 'purchase_date', label: 'Bought', t: 'date', req: true }, { k: 'cost', label: 'Cost', t: 'money', req: true }, { k: 'salvage_value', label: 'Salvage value', t: 'money', def: 0, req: true },
+      { k: 'useful_life_years', label: 'Life (years, blank = category)', t: 'num' }, { k: 'location', label: 'Location' }, { k: 'supplier_id', label: 'Supplier', t: 'lk', lk: 'suppliers' }, { k: 'remarks', label: 'Remarks', list: false }]} />` : ''}
+  </div>`;
+}
+
+/* =====================================================================
+   8.  Setup, users, audit, security, menu, sign-in
+   ===================================================================== */
+const ACTIVE = { k: 'is_active', label: 'Active', t: 'bool', def: true };
+const NAME = { k: 'name', label: 'Name', req: true };
+const setupTable = (title, table, fields, write = ['management'], extra = {}) => () => html`<${DataScreen} key=${table} title=${title} table=${table} fields=${fields} write=${write} ...${extra} />`;
+const Services = setupTable('service', 'services', [{ k: 'code', label: 'Code', req: true }, NAME, { k: 'category', label: 'Category', t: 'select', opts: ['Consultation', 'Diagnostic', 'Neurotherapy', 'Counselling', 'Other'], req: true, def: 'Consultation' },
+  { k: 'income_account_id', label: 'Income account', t: 'lk', lk: 'accounts', req: true }, { k: 'tax_code_id', label: 'Tax code', t: 'lk', lk: 'tax_codes' }, { k: 'department_id', label: 'Department', t: 'lk', lk: 'departments' }, { k: 'duration_minutes', label: 'Minutes', t: 'num', def: 30, req: true }, ACTIVE], ['management', 'accountant']);
+const Prices = setupTable('price', 'service_prices', [{ k: 'service_id', label: 'Service', t: 'lk', lk: 'services', req: true }, { k: 'payer_id', label: 'For insurer / company (blank = standard)', t: 'lk', lk: 'payers' }, { k: 'price', label: 'Price', t: 'money', req: true }, { k: 'effective_from', label: 'From date', t: 'date', req: true, def: nairobiToday() }], ['management', 'accountant'], { note: 'To change a price, add a new row with a new date. Old invoices keep their price.' });
+const Packages = setupTable('package', 'therapy_packages', [NAME, { k: 'service_id', label: 'Service', t: 'lk', lk: 'services', req: true }, { k: 'sessions', label: 'Sessions', t: 'num', req: true }, { k: 'price', label: 'Price', t: 'money', req: true }, { k: 'validity_days', label: 'Valid for (days)', t: 'num' }, ACTIVE], ['management', 'accountant']);
+const Payers = setupTable('insurer / company', 'payers', [{ k: 'code', label: 'Code', req: true }, NAME, { k: 'kind', label: 'Kind', t: 'select', opts: ['Insurer', 'Corporate'], req: true, def: 'Insurer' }, { k: 'contact', label: 'Contact' }, { k: 'phone', label: 'Phone' }, { k: 'email', label: 'Email' }, { k: 'payment_terms_days', label: 'Payment terms (days)', t: 'num', def: 45, req: true }, ACTIVE], ['management', 'accountant']);
+const Rooms = setupTable('room', 'rooms', [NAME, { k: 'department_id', label: 'Department', t: 'lk', lk: 'departments' }, ACTIVE]);
+const Depts = setupTable('department', 'departments', [NAME, ACTIVE]);
+const Stores = setupTable('store', 'stores', [NAME, { k: 'location', label: 'Location' }, { k: 'custodian', label: 'Custodian' }, ACTIVE], ['management', 'accountant']);
+const Methods = setupTable('payment method', 'payment_methods', [NAME, { k: 'gl_account_id', label: 'Bank / cash account', t: 'lk', lk: 'bank_accounts', req: true }, { k: 'is_mobile_money', label: 'Mobile money', t: 'bool' }, ACTIVE], ['accountant']);
+function Taxes() {
+  return html`<div><h3>Tax codes</h3><${DataScreen} key="c" title="tax code" table="tax_codes" write=${['accountant']} fields=${[NAME, { k: 'kind', label: 'Kind', t: 'select', opts: ['VAT', 'None'], req: true, def: 'VAT' }, { k: 'gl_account_id', label: 'Account', t: 'lk', lk: 'accounts' }, ACTIVE]} />
+    <h3>Rates by date</h3><${DataScreen} key="r" title="tax rate" table="tax_rates" write=${['accountant']} fields=${[{ k: 'tax_code_id', label: 'Tax code', t: 'lk', lk: 'tax_codes', req: true }, { k: 'effective_from', label: 'From', t: 'date', req: true }, { k: 'rate_pct', label: 'Rate %', t: 'num', req: true }, { k: 'source', label: 'Legal source' }]} /></div>`;
+}
+function StatRates() {
+  return html`<div><div class="card">Rates apply from their date. Add new rows when the law changes; do not overwrite old ones. Confirm every value with your accountant.</div>
+    <h3>Statutory rates</h3><${DataScreen} key="s" title="rate" table="statutory_rates" write=${['accountant']} order="effective_from" fields=${[{ k: 'key', label: 'Key', req: true, roEdit: true }, { k: 'effective_from', label: 'From', t: 'date', req: true }, { k: 'value', label: 'Value', t: 'num', req: true }, { k: 'source', label: 'Source', req: true }]} />
+    <h3>PAYE bands</h3><${DataScreen} key="p" title="band" table="paye_bands" write=${['accountant']} order="band_order" desc=${false} fields=${[{ k: 'effective_from', label: 'From', t: 'date', req: true }, { k: 'band_order', label: 'Order', t: 'num', req: true }, { k: 'upper_limit', label: 'Up to (blank = no limit)', t: 'money' }, { k: 'rate_pct', label: 'Rate %', t: 'num', req: true }, { k: 'source', label: 'Source', req: true }]} /></div>`;
+}
+function Templates() {
+  return html`<${List} name="report_templates" load=${() => q(sb.from('report_templates').select('*,service:services(name)').order('service_id').order('version', { ascending: false }))}
+    note="Report headings per test. Editing creates a new version; old reports keep the old one. A specialist should define the fields."
+    cols=${[col('Test', 's', null, { get: r => r.service?.name }), col('Version', 'version', 'num'), col('Headings', 'h', null, { get: r => r.sections.map(s => s.label).join(', ') }), col('Current', 'is_active', 'bool')]}
+    actions=${(r, reload) => can('management') && r.is_active ? [{ label: 'New version', fn: async () => {
+      const text = prompt('Headings separated by ;  (add " #" after a heading for a numeric field)', r.sections.map(s => s.label + (s.type === 'number' ? ' #' : '')).join('; '));
+      if (!text) return;
+      const sections = text.split(';').map(x => x.trim()).filter(Boolean).map(x => { const n = x.endsWith('#'); const label = x.replace(/\s*#$/, ''); const old = r.sections.find(s => s.label === label);
+        return { key: old ? old.key : label.toLowerCase().replace(/[^a-z0-9]+/g, '_'), label, type: n ? 'number' : 'text' }; });
+      await q(sb.from('report_templates').insert({ service_id: r.service_id, version: r.version + 1, sections }));
+      await q(sb.from('report_templates').update({ is_active: false }).eq('id', r.id));
+      toast('New version saved.'); reload(); } }] : []} />`;
+}
+const Settings = () => html`<${DataScreen} title="setting" table="settings" idk="key" order="key" desc=${false} write=${[]} hideNew=${true}
+  fields=${[{ k: 'key', label: 'Setting', ro: true }, { k: 'value', label: 'Value' }, { k: 'remarks', label: 'What it does', ro: true }]} note="Sign out and in again after changing organisation details." />`;
+
+const ROLES = ['admin', 'management', 'receptionist', 'clinician', 'technician', 'neurotherapist', 'counsellor', 'cashier', 'accountant', 'procurement', 'stores', 'hr'];
+function Users() {
+  const [edit, setEdit] = useState(null);
+  return html`<div><${List} name="users" load=${() => q(sb.from('profiles').select('*').order('created_at'))}
+    note="People create their own account on the sign-in page, then you give them roles here. 'admin' manages the system but cannot read clinical or counselling records unless also given that role. You cannot change your own roles."
+    cols=${[col('Name', 'full_name'), col('Email', 'email'), col('Roles', 'r', null, { get: r => (r.roles || []).join(', ') }), col('Active', 'is_active', 'bool')]}
+    actions=${(r, reload) => r.id === ME.id ? [] : [{ label: 'Edit', fn: () => setEdit({ r, reload }) }]} />
+    ${edit ? html`<${FormModal} title=${'Access for ' + edit.r.email} onClose=${() => setEdit(null)}
+      fields=${[{ k: 'full_name', label: 'Name', wide: true }, ...ROLES.map(x => ({ k: 'role_' + x, label: x, t: 'bool' })), { k: 'is_active', label: 'Account is active', t: 'bool' }]}
+      init=${{ full_name: edit.r.full_name || '', is_active: edit.r.is_active, ...Object.fromEntries(ROLES.map(x => ['role_' + x, (edit.r.roles || []).includes(x)])) }}
+      onSave=${async (v, c) => { await q(sb.from('profiles').update({ full_name: c.full_name, is_active: c.is_active, roles: ROLES.filter(x => c['role_' + x]) }).eq('id', edit.r.id)); cache.clear(); toast('Saved.'); edit.reload(); }} />` : ''}</div>`;
+}
+const Audit = () => html`<${List} name="audit" load=${() => q(sb.from('audit_log').select('*').order('id', { ascending: false }).limit(2000))}
+  note="Latest 2,000 entries. The log cannot be edited or deleted. Clinical text is not copied into it."
+  cols=${[col('When', 'w', null, { get: r => fdt(r.at) }), col('Who', 'user_email'), col('Action', 'action'), col('Record', 'table_name'), col('Id', 'row_id'), col('Reason', 'reason'),
+    col('Changed to', 'n', null, { get: r => r.new_data ? JSON.stringify(r.new_data).slice(0, 140) : '' })]} />`;
+
+function MySecurity() {
+  const [enrol, setEnrol] = useState(null); const [code, setCode] = useState('');
+  const r = useLoad(async () => { const { data, error } = await sb.auth.mfa.listFactors(); if (error) fail(error); return data.totp || []; });
+  const start = safe(async () => {
+    const list = await sb.auth.mfa.listFactors();
+    for (const f of (list.data?.all || []).filter(f => f.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp' }); if (error) fail(error); setEnrol(data);
+  });
+  const verify = safe(async () => {
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: enrol.id, code: code.trim() }); if (error) fail(error);
+    toast('Two-step sign-in is on.'); setEnrol(null); r.reload();
+  });
+  const verified = (r.data || []).filter(f => f.status === 'verified');
+  return html`<div class="card" style="max-width:520px"><h3>Two-step sign-in (authenticator app)</h3>
+    ${verified.length ? html`<p class="pos">On for your account.</p>` : enrol ? html`<div><p>Scan this with Google Authenticator or similar, then enter the 6-digit code.</p>
+      <img alt="QR code" src=${enrol.totp.qr_code} style="width:200px;height:200px" /><p class="muted">Or type this key: ${enrol.totp.secret}</p>
+      <div class="row"><input style="max-width:160px" inputmode="numeric" placeholder="123456" value=${code} onInput=${e => setCode(e.target.value)} /><button class="btn pri" onClick=${verify}>Confirm</button></div></div>`
+      : html`<div><p>Not set up.</p><button class="btn pri" onClick=${start}>Set up</button></div>`}</div>`;
+}
+
+// ------------------------------------------------ menu
+const ANY = ROLES;
+const FINANCE = ['accountant', 'management'];
+const R = (id, label, group, comp, roles, extra = {}) => ({ id, label, group, comp, roles, ...extra });
+const ROUTES = [
+  R('dashboard', 'Dashboard', '', Dashboard, ANY),
+  R('patients', 'Patients', 'Front desk', Patients, ['receptionist', 'clinician', 'management', 'cashier', 'accountant', 'technician', 'neurotherapist', 'counsellor']),
+  R('patient', 'Patient', 'Front desk', Patient, ['receptionist', 'clinician', 'management', 'cashier', 'accountant', 'technician', 'neurotherapist', 'counsellor'], { hide: true }),
+  R('appointments', 'Appointments', 'Front desk', Appointments, ['receptionist', 'clinician', 'technician', 'neurotherapist', 'counsellor', 'management', 'cashier']),
+  R('diagnostics', 'Diagnostics', 'Clinical', Diagnostics, ['clinician', 'technician', 'cashier', 'accountant'], { clinical: true }),
+  R('order', 'Diagnostic report', 'Clinical', OrderView, ['clinician', 'technician'], { clinical: true, hide: true }),
+  R('therapy', 'Neurotherapy', 'Clinical', Therapy, ['neurotherapist', 'receptionist', 'cashier', 'accountant', 'management', 'clinician']),
+  R('counselling', 'Counselling', 'Clinical', CounsellingPage, ['counsellor'], { clinical: true }),
+  R('invoices', 'Invoices', 'Billing', Invoices, ['cashier', 'accountant', 'management', 'receptionist']),
+  R('invoice', 'Invoice', 'Billing', InvoiceView, ['cashier', 'accountant', 'management', 'receptionist'], { hide: true }),
+  R('newinvoice', 'New invoice', 'Billing', NewInvoice, ['cashier', 'accountant'], { hide: true }),
+  R('receipts', 'Receipts', 'Billing', Receipts, ['cashier', 'accountant', 'management']),
+  R('mpesa', 'M-Pesa', 'Billing', Mpesa, ['cashier', 'accountant']),
+  R('claims', 'Insurance claims', 'Billing', Claims, ['cashier', 'accountant', 'management']),
+  R('approvals', 'Approvals', 'Billing', Approvals, ['management', 'accountant', 'cashier', 'stores']),
+  R('requisitions', 'Requisitions', 'Stock & buying', Requisitions, ['procurement', 'stores', 'accountant', 'management']),
+  R('orders', 'Purchase orders', 'Stock & buying', Orders, ['procurement', 'stores', 'accountant', 'management']),
+  R('stock', 'Stock', 'Stock & buying', Stock, ['stores', 'procurement', 'accountant', 'management']),
+  R('items', 'Items', 'Stock & buying', Items, ['stores', 'procurement', 'accountant', 'management']),
+  R('suppliers', 'Suppliers', 'Stock & buying', Suppliers, ['procurement', 'accountant', 'management', 'stores']),
+  R('bills', 'Bills', 'Accounting', Bills, FINANCE),
+  R('cash', 'Cash & bank', 'Accounting', Cash, FINANCE),
+  R('journals', 'Journals', 'Accounting', Journals, FINANCE),
+  R('reports', 'Reports', 'Accounting', Reports, FINANCE),
+  R('budgets', 'Budgets', 'Accounting', Budgets, FINANCE),
+  R('accounts', 'Chart of accounts', 'Accounting', Accounts, FINANCE),
+  R('periods', 'Periods', 'Accounting', Periods, FINANCE),
+  R('controls', 'Reconciliation', 'Accounting', Controls, FINANCE),
+  R('staff', 'Staff', 'People & assets', Staff, ['hr', 'accountant', 'management']),
+  R('leave', 'Leave', 'People & assets', Leave, ['hr', 'management']),
+  R('payroll', 'Payroll', 'People & assets', Payroll, ['hr', 'accountant', 'management']),
+  R('equipment', 'Equipment', 'People & assets', Equipment, ['technician', 'clinician', 'management', 'receptionist', 'accountant', 'stores']),
+  R('assets', 'Fixed assets', 'People & assets', Assets, FINANCE),
+  R('services', 'Services', 'Setup', Services, ['management', 'accountant']),
+  R('prices', 'Price list', 'Setup', Prices, ['management', 'accountant']),
+  R('packages', 'Therapy packages', 'Setup', Packages, ['management', 'accountant']),
+  R('payers', 'Insurers & companies', 'Setup', Payers, ['management', 'accountant']),
+  R('rooms', 'Rooms', 'Setup', Rooms, ['management']),
+  R('departments', 'Departments', 'Setup', Depts, ['management']),
+  R('stores', 'Stores', 'Setup', Stores, ['management', 'accountant']),
+  R('methods', 'Payment methods', 'Setup', Methods, ['accountant']),
+  R('taxes', 'Taxes', 'Setup', Taxes, ['accountant']),
+  R('statrates', 'Statutory rates', 'Setup', StatRates, ['accountant']),
+  R('templates', 'Report templates', 'Setup', Templates, ['management']),
+  R('settings', 'Settings', 'Setup', Settings, []),
+  R('users', 'Users & roles', 'Setup', Users, []),
+  R('audit', 'Audit log', 'Setup', Audit, []),
+  R('security', 'My security', 'Account', MySecurity, ANY)
+];
+// clinical screens: admin alone does not see them
+const visible = r => r.clinical ? has(...r.roles) : can(...r.roles);
+
+function ToastHost() {
+  const [list, setList] = useState([]);
+  pushToast = (msg, kind) => { const id = newKey(); setList(l => [...l, { id, msg, kind }]); setTimeout(() => setList(l => l.filter(t => t.id !== id)), kind === 'err' ? 9000 : 4000); };
+  return html`<div class="toasts noprint">${list.map(t => html`<div key=${t.id} class=${'toast ' + t.kind}>${t.msg}</div>`)}</div>`;
+}
+function Login({ recovery }) {
+  const [mode, setMode] = useState(recovery ? 'newpw' : 'in');
+  const [f, setF] = useState({ email: '', password: '', name: '' });
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
+  useEffect(() => { if (recovery) setMode('newpw'); }, [recovery]);
+  const set = k => e => setF(s => ({ ...s, [k]: e.target.value }));
+  const submit = async e => {
+    e.preventDefault(); setBusy(true); setMsg('');
+    try {
+      let res;
+      if (mode === 'in') res = await sb.auth.signInWithPassword({ email: f.email.trim(), password: f.password });
+      else if (mode === 'up') res = await sb.auth.signUp({ email: f.email.trim(), password: f.password, options: { data: { full_name: f.name.trim() } } });
+      else if (mode === 'reset') res = await sb.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: location.origin + location.pathname });
+      else res = await sb.auth.updateUser({ password: f.password });
+      if (res.error) setMsg(res.error.message);
+      else if (mode === 'up' && !res.data.session) setMsg('Account created. Check your email to confirm it, then sign in.');
+      else if (mode === 'reset') setMsg('If that address has an account, a reset link has been sent.');
+      else if (mode === 'newpw') { setMsg('Password changed.'); location.href = location.pathname; }
+    } catch (err) { setMsg(err.message); }
+    setBusy(false);
+  };
+  return html`<div class="login"><form class="box" onSubmit=${submit}>
+    <h2>CESKA ERP</h2><p class="muted">${{ in: 'Sign in', up: 'Create your account', reset: 'Reset your password', newpw: 'Choose a new password' }[mode]}</p>
+    ${!CONFIGURED ? html`<p class="neg">Not connected yet: put your Supabase URL and anon key in the CONFIG block of this file.</p>` : ''}
+    <div style="display:grid;gap:10px">
+      ${mode === 'up' ? html`<label class="f">Full name<input required value=${f.name} onInput=${set('name')} /></label>` : ''}
+      ${mode !== 'newpw' ? html`<label class="f">Email<input type="email" required autocomplete="username" value=${f.email} onInput=${set('email')} /></label>` : ''}
+      ${mode !== 'reset' ? html`<label class="f">Password<input type="password" required minlength=${mode === 'in' ? 1 : 10} autocomplete=${mode === 'in' ? 'current-password' : 'new-password'} value=${f.password} onInput=${set('password')} /></label>` : ''}
+    </div>
+    ${msg ? html`<p class=${/sent|created|changed/.test(msg) ? 'pos' : 'neg'}>${msg}</p>` : ''}
+    <button class="btn pri" style="width:100%;margin-top:14px" disabled=${busy || !CONFIGURED}>${busy ? 'Please wait…' : { in: 'Sign in', up: 'Create account', reset: 'Send reset link', newpw: 'Save new password' }[mode]}</button>
+    <p style="text-align:center;margin-bottom:0">${mode === 'in' ? html`<a href="#" onClick=${e => { e.preventDefault(); setMode('reset'); }}>Forgot password?</a> · <a href="#" onClick=${e => { e.preventDefault(); setMode('up'); }}>Create account</a>`
+      : mode !== 'newpw' ? html`<a href="#" onClick=${e => { e.preventDefault(); setMode('in'); }}>Back to sign in</a>` : ''}</p>
+  </form></div>`;
+}
+function MfaStep() {
+  const [code, setCode] = useState(''); const [msg, setMsg] = useState('');
+  const submit = async e => {
+    e.preventDefault(); setMsg('');
+    const { data } = await sb.auth.mfa.listFactors();
+    const factor = data?.totp?.find(f => f.status === 'verified');
+    if (!factor) return location.reload();
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.trim() });
+    if (error) setMsg(error.message); else location.reload();
+  };
+  return html`<div class="login"><form class="box" onSubmit=${submit}><h2>Enter your code</h2><p class="muted">Open your authenticator app.</p>
+    <input inputmode="numeric" required value=${code} onInput=${e => setCode(e.target.value)} />${msg ? html`<p class="neg">${msg}</p>` : ''}
+    <button class="btn pri" style="width:100%;margin-top:12px">Verify</button><p><a href="#" onClick=${e => { e.preventDefault(); sb.auth.signOut(); }}>Sign out</a></p></form></div>`;
+}
+function Pending({ profile }) {
+  return html`<div class="login"><div class="box"><h2>Waiting for approval</h2>
+    <p>Hello <b>${profile?.full_name || ''}</b>. Your account (${profile?.email}) exists but has no access yet.</p>
+    <p class="muted">Ask your administrator to open <b>Users & roles</b>, give you a role and mark the account active. Then refresh.</p>
+    <button class="btn" onClick=${() => location.reload()}>Refresh</button> <button class="btn" onClick=${() => sb.auth.signOut()}>Sign out</button></div></div>`;
+}
+function Shell({ profile }) {
+  const [hash, setHash] = useState(location.hash);
+  const [open, setOpen] = useState(false);
+  const [nonce, setNonce] = useState(0);   // clicking the current menu item reloads it
+  useEffect(() => { const f = () => { setHash(location.hash); setOpen(false); }; window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  useEffect(() => {          // sign out after 15 minutes without activity
+    let t; const bump = () => { clearTimeout(t); t = setTimeout(() => sb.auth.signOut(), 15 * 60 * 1000); };
+    const ev = ['pointerdown', 'keydown', 'scroll']; ev.forEach(e => window.addEventListener(e, bump, true)); bump();
+    return () => { clearTimeout(t); ev.forEach(e => window.removeEventListener(e, bump, true)); };
+  }, []);
+  const parts = hash.replace(/^#\/?/, '').split('/');
+  const route = ROUTES.find(r => r.id === (parts[0] || 'dashboard') && visible(r)) || ROUTES[0];
+  const menu = ROUTES.filter(r => visible(r) && !r.hide);
+  const groups = [...new Set(menu.map(r => r.group))];
+  useEffect(() => { document.title = route.label + ' · ' + (SET.OrgName || 'CESKA ERP'); }, [route.id]);
+  return html`<div class="shell">
+    <aside class=${'side noprint' + (open ? ' open' : '')}>
+      <div class="brand"><b>${SET.OrgName || 'CESKA ERP'}</b><span>${myRoles().join(' · ')}</span></div>
+      <nav class="nav">${groups.map(g => html`${g ? html`<h6>${g}</h6>` : ''}${menu.filter(r => r.group === g).map(r => html`<a class=${r.id === route.id ? 'on' : ''} onClick=${() => { if (parts.join('/') === r.id) { setNonce(n => n + 1); setOpen(false); } else go(r.id); }}>${r.label}</a>`)}`)}</nav>
+    </aside>
+    <div class="main">
+      <div class="top noprint"><button class="burger" onClick=${() => setOpen(!open)}>☰</button><h1>${route.label}</h1>
+        <div class="who"><b>${profile.full_name || profile.email}</b>${profile.email}</div>
+        <button class="btn sm" onClick=${() => sb.auth.signOut()}>Sign out</button></div>
+      <div class="page"><${route.comp} key=${(parts.join('/') || route.id) + ':' + nonce} arg=${parts[1]} rest=${parts.slice(1)} /></div>
+    </div></div>`;
+}
+function App() {
+  const [session, setSession] = useState(undefined); const [profile, setProfile] = useState(null); const [recovery, setRecovery] = useState(false); const [loading, setLoading] = useState(false); const [mfa, setMfa] = useState(false);
+  useEffect(() => {
+    if (!CONFIGURED) { setSession(null); return; }
+    sb.auth.getSession().then(({ data }) => setSession(data.session || null)).catch(() => setSession(null));
+    const { data } = sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') setRecovery(true); setSession(s || null); });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    if (!session) { setProfile(null); setMfa(false); ME = { roles: [] }; cache.clear(); return; }
+    setLoading(true);
+    (async () => {
+      try {
+        const aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal.data && aal.data.currentLevel === 'aal1' && aal.data.nextLevel === 'aal2') { setMfa(true); setLoading(false); return; }
+        const p = (await q(sb.from('profiles').select('*').eq('id', session.user.id)))[0];
+        ME = p && p.is_active ? p : { ...(p || {}), roles: [] };
+        if (p && p.is_active) { const s = await q(sb.from('settings').select('key,value')); SET = Object.fromEntries(s.map(x => [x.key, x.value])); }
+        setProfile(p || { email: session.user.email });
+      } catch (e) { setProfile({ email: session.user.email }); }
+      setLoading(false);
+    })();
+  }, [session && session.user.id]);
+  let body;
+  if (session === undefined || loading) body = html`<div class="spin">Loading…</div>`;
+  else if (!session || recovery) body = html`<${Login} recovery=${recovery} />`;
+  else if (mfa) body = html`<${MfaStep} />`;
+  else if (!profile) body = html`<div class="spin">Loading…</div>`;
+  else if (!profile.is_active || !(profile.roles || []).length) body = html`<${Pending} profile=${profile} />`;
+  else body = html`<${Shell} profile=${profile} />`;
+  return html`${body}<${ToastHost} />`;
+}
+render(html`<${App} />`, document.getElementById('app'));
+
+</script>
+</body>
+</html>
